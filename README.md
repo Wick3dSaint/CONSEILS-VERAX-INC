@@ -262,8 +262,7 @@ log and nobody is notified.
       `assets/fonts`, SIL Open Font License).
 - [ ] Google Search Console and Business Profile — see **To do (firm)** above.
 - [ ] Check the site on a real phone, and with a screen reader if possible.
-- [ ] Note: the © year in the footer is set when the site is built. Rebuild at least once a year, or after
-      January 1.
+- [x] The © year in the footer updates by itself (pages are refreshed every minute).
 - [ ] Refresh the Québec IP ranges monthly: `npm run geo:update`, then commit and push.
 
 ## Design notes
