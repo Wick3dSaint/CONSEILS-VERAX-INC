@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BOOKING_FIELD_ORDER, LIMITS, validateBooking } from '@/lib/validation';
 import { longDateFormat } from '@/lib/dates';
+import { localePath } from '@/lib/routes';
 import { LogoMark } from './Logo';
 
-const EMPTY = { firstName: '', lastName: '', email: '', meetingType: '', phone: '', message: '', website: '' };
+const EMPTY = { firstName: '', lastName: '', email: '', meetingType: '', phone: '', message: '', consent: false, website: '' };
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 
 /** 'YYYY-MM-DD' calendar date → Date at noon UTC (formatting it in UTC never shifts the day). */
@@ -44,6 +45,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
     meetingType: useRef(null),
     phone: useRef(null),
     message: useRef(null),
+    consent: useRef(null),
   };
   const pendingFocus = useRef(null);
   useEffect(() => {
@@ -137,7 +139,8 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
 
   /* ---------- form ---------- */
   function handleChange(event) {
-    const { name, value } = event.target;
+    const { name, type, checked } = event.target;
+    const value = type === 'checkbox' ? checked : event.target.value;
     const next = { ...values, [name]: value };
     setValues(next);
     if (errors[name] || (name === 'meetingType' && errors.phone)) {
@@ -489,11 +492,43 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
                 rows={4}
                 maxLength={LIMITS.message}
                 aria-invalid={errors.message ? 'true' : undefined}
-                aria-describedby={errors.message ? 'bk-message-error' : undefined}
+                aria-describedby={`bk-message-hint${errors.message ? ' bk-message-error' : ''}`}
               />
+              <p id="bk-message-hint" className="field__hint">
+                {copy.form.sensitiveHint}
+              </p>
               {errors.message && (
                 <p id="bk-message-error" className="field-error">
                   {errorText('message')}
+                </p>
+              )}
+            </div>
+
+            <div className="field consent">
+              <div className="consent__row">
+                <input
+                  id="bk-consent"
+                  name="consent"
+                  type="checkbox"
+                  ref={refs.consent}
+                  checked={values.consent}
+                  onChange={handleChange}
+                  required
+                  aria-invalid={errors.consent ? 'true' : undefined}
+                  aria-describedby={errors.consent ? 'bk-consent-error' : undefined}
+                />
+                <label htmlFor="bk-consent">
+                  {copy.form.consent.before}
+                  <a href={localePath(lang, '/privacy')} target="_blank" rel="noopener noreferrer">
+                    {copy.form.consent.link}
+                    <span className="sr-only"> {copy.form.consent.newTab}</span>
+                  </a>
+                  {copy.form.consent.after}
+                </label>
+              </div>
+              {errors.consent && (
+                <p id="bk-consent-error" className="field-error">
+                  {errorText('consent')}
                 </p>
               )}
             </div>

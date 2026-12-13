@@ -1,6 +1,7 @@
 import en from '@/lib/content/en';
 import { LIMITS, validateEnquiry } from '@/lib/validation';
 import { isMailConfigured, sendEnquiryEmail } from '@/lib/mailer';
+import { LEGAL_VERSION } from '@/lib/content/legal-en';
 
 // The form sends ids (the same in every language). Enquiry emails use the English labels.
 const CLIENT_TYPES = new Map(en.contactPage.form.clientTypes.map((t) => [t.id, t.label]));
@@ -50,6 +51,8 @@ export async function POST(request) {
     preferredLanguage: LANGUAGES[values.preferredLanguage] ?? '',
     language: LANGUAGES[body?.lang] ?? '',
     receivedAt: new Date().toISOString(),
+    // Proof of consent: the visitor ticked the box for this version of the privacy policy.
+    consent: `given (privacy policy of ${LEGAL_VERSION})`,
   };
 
   // Email the enquiry to the firm's mailbox (see lib/mailer.js for the settings).
@@ -64,9 +67,10 @@ export async function POST(request) {
       return Response.json({ ok: false, error: 'Delivery failed' }, { status: 502 });
     }
   } else {
-    // Email is not configured yet (SMTP_USER / SMTP_PASS missing): the server log is the
-    // only record. Enquiries contain personal information, so keep log access restricted.
-    console.warn('[contact] Email not configured; enquiry logged only:', JSON.stringify(enquiry));
+    // Email is not configured (SMTP_USER / SMTP_PASS missing). Personal information is never written to
+    // the server log: the visitor is told the message didn't go through and to email the firm directly.
+    console.error('[contact] Email not configured; enquiry not delivered', enquiry.receivedAt);
+    return Response.json({ ok: false, error: 'Delivery unavailable' }, { status: 503 });
   }
 
   return Response.json({ ok: true });

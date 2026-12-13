@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FIELD_ORDER, LIMITS, validateEnquiry } from '@/lib/validation';
+import { localePath } from '@/lib/routes';
 import { LogoMark } from './Logo';
 
 const EMPTY = {
@@ -12,6 +13,7 @@ const EMPTY = {
   clientType: '',
   service: '',
   message: '',
+  consent: false,
   website: '', // honeypot: real visitors never see or fill this
 };
 
@@ -37,6 +39,7 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
     clientType: useRef(null),
     service: useRef(null),
     message: useRef(null),
+    consent: useRef(null),
   };
   const successHeadingRef = useRef(null);
   // Focus is moved after React has rendered the new state (so error text is
@@ -65,7 +68,8 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
   }
 
   function handleChange(event) {
-    const { name, value } = event.target;
+    const { name, type, checked } = event.target;
+    const value = type === 'checkbox' ? checked : event.target.value;
     const next = { ...values, [name]: value };
     setValues(next);
     // Once a field has been flagged, clear its error as soon as it becomes valid.
@@ -272,8 +276,41 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
         <label htmlFor="cf-message">
           {copy.fields.message} <span className="field__optional">{copy.fields.optional}</span>
         </label>
-        <textarea {...fieldProps('message')} rows={6} maxLength={LIMITS.message} />
+        <textarea
+          {...fieldProps('message')}
+          rows={6}
+          maxLength={LIMITS.message}
+          aria-describedby={`cf-message-hint${errors.message ? ' cf-message-error' : ''}`}
+        />
+        <p id="cf-message-hint" className="field__hint">
+          {copy.sensitiveHint}
+        </p>
         {renderError('message')}
+      </div>
+
+      <div className="field consent">
+        <div className="consent__row">
+          <input
+            id="cf-consent"
+            name="consent"
+            type="checkbox"
+            ref={fieldRefs.consent}
+            checked={values.consent}
+            onChange={handleChange}
+            required
+            aria-invalid={errors.consent ? 'true' : undefined}
+            aria-describedby={errors.consent ? 'cf-consent-error' : undefined}
+          />
+          <label htmlFor="cf-consent">
+            {copy.consent.before}
+            <a href={localePath(lang, '/privacy')} target="_blank" rel="noopener noreferrer">
+              {copy.consent.link}
+              <span className="sr-only"> {copy.consent.newTab}</span>
+            </a>
+            {copy.consent.after}
+          </label>
+        </div>
+        {renderError('consent')}
       </div>
 
       {/* Honeypot for simple spam bots. Hidden from people and assistive technology. */}

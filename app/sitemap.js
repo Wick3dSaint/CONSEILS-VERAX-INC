@@ -7,6 +7,10 @@ const PAGES = [
   '/about',
   '/contact',
   '/book',
+  '/privacy',
+  '/terms',
+  '/cookies',
+  '/accessibility',
   ...(SHOW_CLIENTS ? ['/clients'] : []),
 ];
 

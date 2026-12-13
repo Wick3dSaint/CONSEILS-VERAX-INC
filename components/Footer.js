@@ -3,8 +3,8 @@ import { localePath } from '@/lib/i18n';
 import { EmailLink, PhoneLink } from './ContactDetails';
 
 export default function Footer({ dict, lang }) {
-  const { footer, services, site } = dict;
-  // Rendered at build time for static pages; a rebuild updates the year.
+  const { footer, services, site, legal } = dict;
+  // Pages are refreshed every minute, so the year changes by itself on January 1.
   const year = new Date().getFullYear();
 
   return (
@@ -52,6 +52,16 @@ export default function Footer({ dict, lang }) {
             </ul>
           </section>
         </div>
+
+        <nav className="footer-legal" aria-label={legal.footerLabel}>
+          <ul>
+            {legal.links.map((l) => (
+              <li key={l.href}>
+                <Link href={localePath(lang, l.href)}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className="footer-bottom">
           <p>

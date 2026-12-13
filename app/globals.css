@@ -53,6 +53,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Keyboard focus and in-page links never land hidden under the sticky header (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-bottom: 16px;
 }
 
 body {
@@ -347,7 +350,8 @@ section[id],
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.86);
+  /* Opaque enough that menu text keeps 4.5:1 contrast even over the black panels (WCAG 1.4.3). */
+  background: rgba(255, 255, 255, 0.94);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
@@ -673,6 +677,27 @@ section[id],
   text-decoration: underline;
 }
 
+.footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+}
+
+.footer-legal a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.footer-legal a:hover {
+  color: var(--green-hover);
+  text-decoration: underline;
+}
+
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -683,6 +708,10 @@ section[id],
 
 .footer-bottom p {
   margin: 0;
+}
+
+.footer-credit {
+  white-space: nowrap;
 }
 
 .footer-credit a {
@@ -2189,6 +2218,42 @@ button.calendar__day[aria-pressed='true'] {
   border-color: var(--error);
 }
 
+.consent__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.consent input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.field .consent__row label {
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.consent__row a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consent [aria-invalid='true'] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
 .field__hint {
   margin: 4px 0 0;
   color: var(--muted);
@@ -2789,5 +2854,140 @@ button.calendar__day[aria-pressed='true'] {
   .tile--link .tile__icon svg {
     transition: none;
     transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Legal pages (privacy, terms, cookies, accessibility)
+   -------------------------------------------------------------------------- */
+
+h1,
+h2,
+.display {
+  overflow-wrap: break-word;
+}
+
+.legal__inner {
+  max-width: 760px;
+}
+
+.legal__title {
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+}
+
+.legal__updated {
+  margin: 12px 0 28px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.legal__intro {
+  margin: 0 0 16px;
+  color: var(--text-2);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.legal__toc {
+  margin: 32px 0 8px;
+  padding: 22px 26px;
+  border-radius: var(--r-inner);
+  background: var(--paper);
+}
+
+.legal__toc-title {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.legal__toc ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.4;
+}
+
+.legal__section {
+  padding-top: clamp(28px, 4vw, 40px);
+}
+
+.legal__heading {
+  margin: 0 0 12px;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.legal__section p,
+.legal__list {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+
+.legal__list {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+}
+
+.legal a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal a:hover {
+  color: var(--green-hover);
+}
+
+.legal__cards {
+  display: grid;
+  gap: 14px;
+  margin: 4px 0 14px;
+}
+
+.legal__card {
+  padding: 18px 20px;
+  border-radius: var(--r-inner);
+  background: var(--paper);
+}
+
+.legal__card-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.legal__card dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.legal__card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 4px 16px;
+}
+
+.legal__card dt {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legal__card dd {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+@media (max-width: 479px) {
+  .legal__card-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

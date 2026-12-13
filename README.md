@@ -171,8 +171,25 @@ always live (fetched from `/api/booking/slots`). The cancel page stays fully dyn
   with a `serviceId` is shown only while that service is switched on.
 
 
+## Legal pages, consent and accessibility
+
+- **Pages** (footer of every page): privacy policy, terms of use, cookie policy and accessibility statement, in
+  both languages. Text in `lib/content/legal-en.js` and `legal-fr.js` (same structure; `npm run i18n:check`
+  compares them); layout in `components/LegalPage.js`. **Drafts — have them reviewed by a lawyer**: see
+  `LEGAL-REVIEW.md`. When a document changes, update `LEGAL_VERSION` and the dates at the top of both files.
+- **Consent**: both forms require a ticked consent box linked to the privacy policy; the server refuses a
+  submission without it, and the firm's notification email records the consent and the policy version.
+- **No cookie banner**: the site only uses a functional language cookie and the owner's sign-in cookie. If an
+  analytics or marketing tool is ever added, add a consent banner first (everything off by default).
+- **Accessibility**: target WCAG 2.2 AA. Before publishing changes, check every page with axe (desktop, tablet,
+  phone, 320 px), tab through with the keyboard, and keep text contrast at 4.5:1 or more.
+- **Images and licences**: `THIRD-PARTY-NOTICES.md`. Only add images you have written rights to.
+
 ## To do (firm)
 
+- [ ] **Legal review**: give `LEGAL-REVIEW.md` and the four legal pages to a lawyer; act on the points it
+      marks *Firm* (hosting location / privacy impact assessment, retention period, governance policy and incident
+      register, two-step sign-in, trademark search, professional-order check).
 - [ ] **Photo of Jeff** for the About page (the logo stands in until then); it could also go in the home
       page's "Book a consultation" card.
 - [ ] **Google Search Console**: add a *Domain* property for `conseilsverax.ca` with a Google account; Google
