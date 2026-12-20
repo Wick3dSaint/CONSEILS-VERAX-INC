@@ -693,6 +693,18 @@ section[id],
   text-decoration: none;
 }
 
+.footer-settings {
+  padding: 4px 0;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer-settings:hover {
+  color: var(--green-hover);
+  text-decoration: underline;
+}
+
 .footer-legal a:hover {
   color: var(--green-hover);
   text-decoration: underline;
@@ -2989,5 +3001,85 @@ h2,
 @media (max-width: 479px) {
   .legal__card-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Analytics consent banner (only when Google Analytics is switched on)
+   -------------------------------------------------------------------------- */
+
+.consent-banner {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 150;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.consent-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  width: 100%;
+  max-width: 880px;
+  padding: 20px 24px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-card);
+  background: var(--white);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+  pointer-events: auto;
+}
+
+.consent-banner__text {
+  flex: 1 1 340px;
+}
+
+.consent-banner__title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.consent-banner__text p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.consent-banner__text a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Accept and Refuse look the same: neither is pushed on the visitor. */
+.consent-banner__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+@media (max-width: 519px) {
+  .consent-banner {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .consent-banner__inner {
+    padding: 16px 18px;
+  }
+
+  .consent-banner__actions {
+    width: 100%;
+  }
+
+  .consent-banner__actions .pill {
+    flex: 1;
+    justify-content: center;
   }
 }

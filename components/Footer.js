@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { localePath } from '@/lib/i18n';
 import { EmailLink, PhoneLink } from './ContactDetails';
+import { CookieSettingsButton } from './CookieConsent';
+import { ANALYTICS_ENABLED } from '@/lib/integrations';
 
 export default function Footer({ dict, lang }) {
   const { footer, services, site, legal } = dict;
@@ -49,6 +51,13 @@ export default function Footer({ dict, lang }) {
                 <PhoneLink phone={site.phone} />
               </li>
               <li>{site.area}</li>
+              {site.googleProfile && (
+                <li>
+                  <a href={site.googleProfile} rel="noopener noreferrer">
+                    {footer.googleProfile}
+                  </a>
+                </li>
+              )}
             </ul>
           </section>
         </div>
@@ -60,6 +69,11 @@ export default function Footer({ dict, lang }) {
                 <Link href={localePath(lang, l.href)}>{l.label}</Link>
               </li>
             ))}
+            {ANALYTICS_ENABLED && (
+              <li>
+                <CookieSettingsButton label={legal.consent.settings} />
+              </li>
+            )}
           </ul>
         </nav>
 

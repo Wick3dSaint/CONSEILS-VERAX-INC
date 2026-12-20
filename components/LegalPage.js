@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { localePath, pageMetadata } from '@/lib/i18n';
 
-/** A paragraph or list item: plain text, or parts mixing text and internal links. */
+/** A paragraph or list item: plain text, parts mixing text and internal links, or { text } (a switchable item). */
 function Parts({ value, lang }) {
   if (typeof value === 'string') return value;
+  if (!Array.isArray(value)) return <Parts value={value.text} lang={lang} />;
   return value.map((part, i) =>
     typeof part === 'string' ? (
       part
@@ -52,7 +53,7 @@ function Block({ item, lang }) {
   }
   return (
     <p>
-      <Parts value={item} lang={lang} />
+      <Parts value={item.p ?? item} lang={lang} />
     </p>
   );
 }

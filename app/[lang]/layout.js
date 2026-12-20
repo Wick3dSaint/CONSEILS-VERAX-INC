@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollReveal from '@/components/ScrollReveal';
+import CookieConsent from '@/components/CookieConsent';
+import { ANALYTICS_ENABLED, GA_MEASUREMENT_ID, GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_SITE_VERIFICATION } from '@/lib/integrations';
 import { SITE_URL, getContent, hasLocale, localePath, locales } from '@/lib/i18n';
 import '../globals.css';
 
@@ -37,6 +39,8 @@ export async function generateMetadata({ params }) {
       description: site.description,
     },
     twitter: { card: 'summary_large_image' },
+    // Google Search Console ownership check (lib/integrations.js).
+    ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   };
 }
 
@@ -58,6 +62,7 @@ function firmData(dict, lang) {
     email: site.email,
     telephone: `+1-${site.phone}`,
     areaServed: { '@type': 'Country', name: 'Canada' },
+    ...(GOOGLE_BUSINESS_PROFILE_URL ? { sameAs: [GOOGLE_BUSINESS_PROFILE_URL] } : {}),
     knowsLanguage: ['fr', 'en'],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -85,6 +90,10 @@ export default async function RootLayout({ children, params }) {
         <a className="skip-link" href="#main">
           {dict.ui.skipLink}
         </a>
+        {/* Analytics consent comes early in the reading order, though it shows at the bottom of the screen. */}
+        {ANALYTICS_ENABLED && (
+          <CookieConsent id={GA_MEASUREMENT_ID} copy={dict.legal.consent} policyHref={localePath(lang, '/cookies')} />
+        )}
         <Header dict={dict} lang={lang} />
         <main id="main" tabIndex={-1}>
           {children}

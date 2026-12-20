@@ -185,6 +185,38 @@ always live (fetched from `/api/booking/slots`). The cancel page stays fully dyn
   phone, 320 px), tab through with the keyboard, and keep text contrast at 4.5:1 or more.
 - **Images and licences**: `THIRD-PARTY-NOTICES.md`. Only add images you have written rights to.
 
+## Google services (Analytics, Search Console, Business Profile)
+
+All three are switched on by filling in a value in `lib/integrations.js` (none of them is a secret), then
+committing and pushing:
+
+- **Google Analytics 4** — `GA_MEASUREMENT_ID` (e.g. `G-ABC123XYZ`). When set, a bilingual consent banner
+  appears (Accept / Refuse, equal weight); Google's code is loaded **only after Accept**, with Google signals
+  and ad personalization off and cookies kept 13 months. The choice is kept 6 months in a `consent` cookie;
+  “Cookie settings” in the footer reopens the banner, and refusing deletes the `_ga` cookies. The privacy and
+  cookie policies switch to their Analytics wording automatically (passages marked `requires: 'analytics'` in
+  `lib/content/legal-*.js`). When switching it on, also update `LEGAL_VERSION` and the policy dates.
+- **Search Console** — `GOOGLE_SITE_VERIFICATION`: the `content` value of the HTML tag Google shows for a
+  *URL prefix* property (`https://conseilsverax.ca/`). Then click *Verify* and submit
+  `https://conseilsverax.ca/sitemap.xml`. If Google can't see the tag (the bare domain redirects to `/fr` or
+  `/en`), use the *HTML file* method instead: put the file Google gives in `public/`.
+- **Google Business Profile** — `GOOGLE_BUSINESS_PROFILE_URL`: the profile's public link. The footer then shows
+  “Find us on Google” and the site's business data for Google points to the profile. No reviews are copied
+  onto the site.
+
+## Images: names and descriptions
+
+The site has no photos yet (the logo, icons and animation are drawn in code). For every image added later:
+
+- **File name**: lowercase words joined by hyphens that describe the picture and the service, e.g.
+  `jeff-fondateur-conseils-verax-comptable.jpg` or `bureau-conseils-verax-montreal.jpg` — no `IMG_1234.jpg`.
+  One language per file name is enough (French is a good default for a Québec firm).
+- **Alt text** in both languages (in `lib/content/en.js` / `fr.js`), describing what the image shows, e.g.
+  “Jeff, founder of Conseils Verax” / « Jeff, fondateur de Conseils Verax ». Purely decorative images get an
+  empty alt (`alt=""`).
+- Size it for the web (a portrait: about 1200 px wide, WebP or JPEG) and record its source and rights in
+  `THIRD-PARTY-NOTICES.md` (photographer's permission, consent of the person shown).
+
 ## To do (firm)
 
 - [ ] **Legal review**: give `LEGAL-REVIEW.md` and the four legal pages to a lawyer; act on the points it

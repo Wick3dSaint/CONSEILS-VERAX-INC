@@ -56,6 +56,7 @@ analytics or marketing tool is ever added, a consent banner with everything off 
 | 11 | **Trademark** | Trademarks Act | “Verax” / “Conseils Verax” and the level logo have not been searched. | Search the CIPO database; consider registering. |
 | 12 | **Security** | Law 25, s. 10 (reasonable security measures) | Admin two-step verification is optional and may not be on; no Content-Security-Policy header yet. | **Firm:** turn on two-step sign-in (Security tab) and two-factor on the Hostinger and email accounts. CSP can be added later. |
 | 13 | **Insurance** | — | — | Check professional liability and cyber/privacy coverage. |
+| 14 | **Google Analytics (built, off until a Measurement ID is set)** | Law 25, ss. 8.1, 9.1 and 17; CAI consent guidance | Analytics cookies can profile visitors, so the site asks first: Google's code loads only after “Accept”, Accept and Refuse are equally prominent, the choice can be changed from every page, and refusing deletes the cookies. Google LLC processes the data outside Québec (United States). | When switching it on: complete the privacy impact assessment for Google (item 1), accept Google's data processing terms in the Analytics account, keep data retention at the minimum useful setting, and confirm the banner wording. |
 
 ## 5. Sources consulted (secondary — verify against official texts)
 
