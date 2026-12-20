@@ -1,13 +1,13 @@
 # Legal review brief — conseilsverax.ca
 
-Prepared 2026-12-13 for review by a lawyer. **This is not legal advice.** It records what the website does, what
+Prepared 2026-12-13 (retention wording revised 2026-12-20) for review by a lawyer. **This is not legal advice.** It records what the website does, what
 was put in place, and the points a lawyer (and, where noted, the firm's professional order) should confirm.
 
 ## 1. What the site collects and where it goes
 
 | Data | Collected by | Stored / sent to | Notes |
 | --- | --- | --- | --- |
-| Name, email, preferred language, client type, service, message | Contact form | Emailed to the firm's mailbox (Hostinger email). Not stored in the database. | Consent checkbox required (browser and server). The email records “Consent: given (privacy policy of 2026-12-13)”. |
+| Name, email, preferred language, client type, service, message | Contact form | Emailed to the firm's mailbox (Hostinger email). Not stored in the database. | Consent checkbox required (browser and server). The email records “Consent: given (privacy policy of <version date>)”. |
 | Name, email, slot, phone/video, phone number, message, page language | Booking form | MySQL database (Hostinger) + emails to the client and the firm | Same consent checkbox and record. Cancel tokens stored as SHA-256 hashes. |
 | IP address | Every request | Used in memory for language selection (Québec IP ranges, local lookup) and rate limiting; stored in `admin_attempts` only for failed admin sign-ins; Hostinger server logs | No analytics, ads, trackers or third-party scripts. |
 | `lang` cookie | Language button | Browser, 1 year | Functional. |
@@ -45,7 +45,7 @@ analytics or marketing tool is ever added, a consent banner with everything off 
 | --- | --- | --- | --- | --- |
 | 1 | **Hosting outside Québec** | Law 25, s. 17 (privacy impact assessment before communicating information outside Québec, incl. to a service provider) | The database and mailbox are with Hostinger; the server location has not been confirmed. | **Firm:** check the data-centre location in hPanel; if outside Québec, complete a PIA and keep Hostinger's data processing agreement. The policy already commits to this. |
 | 2 | **IP-based language selection** | Law 25, s. 8.1 (technology that can identify, locate or profile) | The site infers “in Québec or not” from the IP address. One industry reading (IAB Canada) says inferring a region from an IP is not “locating”; not settled. | Disclosed in the privacy policy (“Language and location”). Alternative if the lawyer prefers: drop IP detection and default to French (also favoured by the Charter of the French language). |
-| 3 | **Retention** | Law 25, s. 23 (destroy or anonymize once the purpose is achieved) | Bookings stay in the database and enquiries in the mailbox indefinitely. The policy says “at the latest 12 months after our last exchange”. | **Firm decision needed:** confirm 12 months; then (with the firm's go-ahead) add automatic deletion of old bookings, and delete old enquiry emails from the mailbox. |
+| 3 | **Retention** | Law 25, s. 23 (destroy or anonymize once the purpose is achieved) | By the firm's choice, the policy sets no fixed period: information is kept for the longest of the time needed for its purpose, legal or professional requirements, the period in which a claim could arise, and internal practice (a structure similar to large firms' policies). Bookings stay in the database and enquiries in the mailbox until deleted. | Confirm the wording meets s. 23. **Firm:** keep a short internal retention schedule (part of the governance policy, item 4) and delete information once it is no longer needed. |
 | 4 | **Governance policy and incident register** | Law 25, ss. 3.1, 3.2, 3.8 | Law 25 also requires internal governance policies (roles, retention and destruction, complaints) and a register of confidentiality incidents. | **Firm:** adopt a short internal policy and an incident register (can be drafted on request). |
 | 5 | **Anti-spam (CASL)** | CASL s. 6 | Booking confirmations/cancellations (and any future reminders) are emails. Replies to a request are generally excluded; transactional messages are exempt from consent but may still need sender identification (incl. a mailing address) and an unsubscribe mechanism. | Confirm the booking emails qualify as responses to a request. **Never add a newsletter without express consent.** |
 | 6 | **French language** | Charter of the French language (ss. 50.2, 52; s. 55 for adhesion contracts) | The site is fully available in French and Québec visitors see French first. The terms of use state the French version prevails. | Confirm; have the French legal texts reviewed by a professional translator. Engagement letters with Québec clients must be offered in French first. |

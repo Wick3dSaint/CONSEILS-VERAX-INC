@@ -188,7 +188,7 @@ always live (fetched from `/api/booking/slots`). The cancel page stays fully dyn
 ## To do (firm)
 
 - [ ] **Legal review**: give `LEGAL-REVIEW.md` and the four legal pages to a lawyer; act on the points it
-      marks *Firm* (hosting location / privacy impact assessment, retention period, governance policy and incident
+      marks *Firm* (hosting location / privacy impact assessment, internal retention schedule, governance policy and incident
       register, two-step sign-in, trademark search, professional-order check).
 - [ ] **Photo of Jeff** for the About page (the logo stands in until then); it could also go in the home
       page's "Book a consultation" card.
