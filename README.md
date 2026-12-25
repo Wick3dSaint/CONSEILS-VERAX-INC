@@ -200,6 +200,8 @@ committing and pushing:
   *URL prefix* property (`https://conseilsverax.ca/`). Then click *Verify* and submit
   `https://conseilsverax.ca/sitemap.xml`. If Google can't see the tag (the bare domain redirects to `/fr` or
   `/en`), use the *HTML file* method instead: put the file Google gives in `public/`.
+- **Search Console is verified with the HTML file method**: `public/google4dab660d50443a50.html` (served at
+  `https://conseilsverax.ca/google4dab660d50443a50.html`). Keep this file: deleting it un-verifies the site.
 - **Google Business Profile** — `GOOGLE_BUSINESS_PROFILE_URL`: the profile's public link. The footer then shows
   “Find us on Google” and the site's business data for Google points to the profile. No reviews are copied
   onto the site.
