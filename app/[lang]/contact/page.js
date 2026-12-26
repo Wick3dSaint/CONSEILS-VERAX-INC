@@ -65,7 +65,7 @@ export default async function ContactPage({ params }) {
               locale={site.locale}
               timeZone={BOOKING.timeZone}
               homeHref={lp(bookingPage.success.home.href)}
-            />
+              />
           </div>
         </div>
       </section>

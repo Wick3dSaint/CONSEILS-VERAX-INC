@@ -672,6 +672,40 @@ function SecurityTab({ initiallyEnabled }) {
           </button>
         </form>
       )}
+      <MicrosoftStatus />
+    </>
+  );
+}
+
+/** Microsoft 365 (Outlook calendar, Teams, email) connection check. */
+function MicrosoftStatus() {
+  const [state, setState] = useState(null); // null | 'checking' | result
+  async function check() {
+    setState('checking');
+    const res = await fetch('/api/admin/microsoft', { cache: 'no-store' });
+    if (res.status === 401) return window.location.reload();
+    setState(await res.json().catch(() => ({ ok: false })));
+  }
+  const r = state && state !== 'checking' ? state : null;
+  return (
+    <>
+      <h3 className="admin-h3">Microsoft 365 (Outlook calendar, Teams, email)</h3>
+      <p className="admin-help">
+        When connected, each booking is added to your Outlook calendar, video calls get a Microsoft Teams link, and the website’s emails are
+        sent from your Microsoft mailbox. Settings are in hPanel (<code>MS_TENANT_ID</code>, <code>MS_CLIENT_ID</code>,{' '}
+        <code>MS_CLIENT_SECRET</code>, <code>MS_MAILBOX</code>); see the README.
+      </p>
+      <button type="button" className="pill pill--outline" onClick={check} disabled={state === 'checking'}>
+        {state === 'checking' ? 'Checking…' : 'Check Microsoft 365 connection'}
+      </button>
+      <div role="status" aria-live="polite">
+        {r && !r.ok && <p className="form-failure">The check didn’t complete. Please try again.</p>}
+        {r && r.ok && !r.configured && (
+          <p className="admin-help">Not set up yet: the four settings above aren’t all in hPanel. Bookings and emails work as before.</p>
+        )}
+        {r && r.ok && r.configured && r.connected && <p className="admin-ok">Connected to {r.mailbox}. Bookings go to this Outlook calendar.</p>}
+        {r && r.ok && r.configured && !r.connected && <p className="form-failure">Not connected. {r.reason}</p>}
+      </div>
     </>
   );
 }

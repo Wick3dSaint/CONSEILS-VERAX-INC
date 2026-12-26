@@ -25,6 +25,7 @@ const isoWeekday = (ymd) => dayDate(ymd).getUTCDay() || 7;
  */
 export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }) {
   const [load, setLoad] = useState('loading'); // loading | ready | unavailable | error
+  const [teams, setTeams] = useState(false); // video calls get a Teams link (from the slots API)
   const [slots, setSlots] = useState([]);
   const [day, setDay] = useState(null);
   const [slot, setSlot] = useState(null);
@@ -64,6 +65,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
         return [];
       }
       setSlots(data.slots);
+      setTeams(Boolean(data.teams));
       setLoad('ready');
       return data.slots;
     } catch {
@@ -226,7 +228,11 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
           })}
         </p>
         <p className="form-success__text">
-          {booked.meetingType === 'phone' ? fill(copy.success.phoneNext, { phone: booked.phone }) : copy.success.videoNext}{' '}
+          {booked.meetingType === 'phone'
+            ? fill(copy.success.phoneNext, { phone: booked.phone })
+            : teams
+              ? copy.success.videoNextTeams
+              : copy.success.videoNext}{' '}
           {fill(copy.success.emailNote, { email: booked.email })}
         </p>
         <Link href={homeHref} className="more-link">
@@ -448,7 +454,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
                   {errorText('meetingType')}
                 </p>
               )}
-              {values.meetingType === 'video' && <p className="field__hint">{copy.form.videoHint}</p>}
+              {values.meetingType === 'video' && <p className="field__hint">{teams ? copy.form.videoHintTeams : copy.form.videoHint}</p>}
             </fieldset>
 
             {values.meetingType === 'phone' && (

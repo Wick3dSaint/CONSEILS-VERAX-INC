@@ -206,6 +206,34 @@ committing and pushing:
   “Find us on Google” and the site's business data for Google points to the profile. No reviews are copied
   onto the site.
 
+## Microsoft 365: Outlook calendar, Teams and email
+
+When connected, every website booking is created in the firm's Outlook calendar and the client receives the
+Outlook invitation (it replaces the website's own confirmation email). **Video calls get a Microsoft Teams
+link automatically.** Cancelling (by the client's link or in the admin portal) cancels the event, and Outlook
+tells the client. All the website's emails (contact form, booking notices) are sent from the Microsoft mailbox.
+If Microsoft can't be reached, the booking still goes through, the client gets the usual email confirmation, and
+the firm's notification says to add it to the calendar by hand. Code: `lib/microsoft.js`, `lib/booking/notify.js`.
+
+**One-time setup (about 10 minutes, as a Microsoft 365 administrator):**
+
+1. Go to entra.microsoft.com → **App registrations** → **New registration**. Name: `Conseils Verax website`.
+   Supported account types: *this organizational directory only*. No redirect URI. **Register**.
+2. On the app's **Overview**, copy the **Application (client) ID** and the **Directory (tenant) ID**.
+3. **Certificates & secrets** → **New client secret** → description `website`, expiry 24 months → **Add**.
+   Copy the **Value** right away (it is shown once). It is a password: put it only in hPanel.
+4. **API permissions** → **Add a permission** → **Microsoft Graph** → **Application permissions** → tick
+   `Calendars.ReadWrite` and `Mail.Send` → **Add permissions** → **Grant admin consent** (status turns green).
+5. In hPanel (Websites → conseilsverax.ca → Node.js → Environment variables) add `MS_TENANT_ID`, `MS_CLIENT_ID`,
+   `MS_CLIENT_SECRET` (the Value) and `MS_MAILBOX` (`jli@conseilsverax.ca`), then redeploy.
+6. In the admin portal → **Security** → **Check Microsoft 365 connection**. Then make a test booking.
+
+- **Renew the secret before it expires** (step 3; put a reminder in your calendar 23 months out), then update
+  `MS_CLIENT_SECRET` in hPanel. When it expires, bookings fall back to email confirmations.
+- These application permissions reach every mailbox in the Microsoft 365 organization. With one mailbox that is
+  only yours; if staff join later, limit the app to the firm mailbox (Exchange Online “RBAC for Applications”).
+- Once Microsoft is connected, the `SMTP_*` variables are no longer used and can be removed.
+
 ## Images: names and descriptions
 
 The site has no photos yet (the logo, icons and animation are drawn in code). For every image added later:
