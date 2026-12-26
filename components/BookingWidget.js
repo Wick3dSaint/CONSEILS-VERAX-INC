@@ -119,6 +119,10 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
   const [monthIndex, setMonthIndex] = useState(0);
   const month = months[Math.min(monthIndex, Math.max(months.length - 1, 0))];
 
+  // Weekend columns only when a weekend day can be booked (the admin portal decides which days open).
+  const showWeekend = useMemo(() => slots.some((s) => isoWeekday(s.date) >= 6), [slots]);
+  const columns = showWeekend ? 7 : 5;
+
   // Weeks (Monday first) covering the month; days of other months are blank cells.
   const weeks = useMemo(() => {
     if (!month) return [];
@@ -129,18 +133,20 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
     const end = addDays(last, 7 - isoWeekday(last));
     const rows = [];
     while (cursor <= end) {
-      rows.push(Array.from({ length: 7 }, (_, i) => addDays(cursor, i)));
+      const row = Array.from({ length: columns }, (_, i) => addDays(cursor, i));
+      // Skip a row with no day of this month in it (a month that starts on a weekend).
+      if (row.some((d) => d.startsWith(month))) rows.push(row);
       cursor = addDays(cursor, 7);
     }
     return rows;
-  }, [month]);
+  }, [month, columns]);
 
   const monthName = (m) => (m ? fmt.month.format(dayDate(`${m}-01`)) : '');
   const monthCaption = monthName(month);
 
   const weekdayNames = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => fmt.weekday.format(dayDate(addDays('2026-11-16', i)))), // a Monday
-    [fmt],
+    () => Array.from({ length: columns }, (_, i) => fmt.weekday.format(dayDate(addDays('2026-11-16', i)))), // a Monday
+    [fmt, columns],
   );
 
   function chooseDay(date) {
