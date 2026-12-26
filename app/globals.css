@@ -2062,6 +2062,48 @@ section[id],
   table-layout: fixed;
 }
 
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.calendar__month-name {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.calendar__arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--field-border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar__arrow:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.calendar__arrow:disabled {
+  border-color: var(--hairline);
+  color: var(--hairline);
+  cursor: default;
+}
+
 .calendar__caption {
   margin-bottom: 8px;
   padding: 0 6px;

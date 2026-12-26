@@ -461,7 +461,15 @@ function AvailabilityTab({ draft, update, holidays, errors, saveBar }) {
             value={b.maxDaysAhead}
             onChange={(e) => update((d) => { d.booking.maxDaysAhead = Number(e.target.value); })}
           />
-          <p className="field__hint">{b.maxDaysAhead % 7 === 0 ? `${b.maxDaysAhead / 7} weeks` : `about ${Math.round(b.maxDaysAhead / 7)} weeks`}</p>
+          <p className="field__hint">
+            {b.maxDaysAhead >= 360
+              ? 'a full year'
+              : b.maxDaysAhead >= 60
+                ? `about ${Math.round(b.maxDaysAhead / 30.4)} months`
+                : b.maxDaysAhead % 7 === 0
+                  ? `${b.maxDaysAhead / 7} weeks`
+                  : `about ${Math.round(b.maxDaysAhead / 7)} weeks`}
+          </p>
           {errors.maxDaysAhead && <p className="field-error">{errors.maxDaysAhead}</p>}
         </div>
       </div>

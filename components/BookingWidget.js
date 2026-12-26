@@ -100,26 +100,43 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
     return map;
   }, [slots]);
 
-  const weeks = useMemo(() => {
+  // One month at a time ('YYYY-MM'), from the first to the last month with an open day.
+  const months = useMemo(() => {
     if (!slots.length) return [];
-    const first = slots[0].date;
-    const last = slots.at(-1).date;
-    let cursor = addDays(first, 1 - isoWeekday(first)); // Monday of the first week
-    const end = addDays(last, 7 - isoWeekday(last)); // Sunday of the last week
+    const list = [];
+    let [y, m] = slots[0].date.split('-').map(Number);
+    const [ly, lm] = slots.at(-1).date.split('-').map(Number);
+    while (y < ly || (y === ly && m <= lm)) {
+      list.push(`${y}-${String(m).padStart(2, '0')}`);
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
+    }
+    return list;
+  }, [slots]);
+  const [monthIndex, setMonthIndex] = useState(0);
+  const month = months[Math.min(monthIndex, Math.max(months.length - 1, 0))];
+
+  // Weeks (Monday first) covering the month; days of other months are blank cells.
+  const weeks = useMemo(() => {
+    if (!month) return [];
+    const first = `${month}-01`;
+    const [y, m] = month.split('-').map(Number);
+    const last = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+    let cursor = addDays(first, 1 - isoWeekday(first));
+    const end = addDays(last, 7 - isoWeekday(last));
     const rows = [];
     while (cursor <= end) {
       rows.push(Array.from({ length: 7 }, (_, i) => addDays(cursor, i)));
       cursor = addDays(cursor, 7);
     }
     return rows;
-  }, [slots]);
+  }, [month]);
 
-  const monthCaption = useMemo(() => {
-    if (!slots.length) return '';
-    const a = fmt.month.format(dayDate(slots[0].date));
-    const b = fmt.month.format(dayDate(slots.at(-1).date));
-    return a === b ? a : `${a} – ${b}`;
-  }, [slots, fmt]);
+  const monthName = (m) => (m ? fmt.month.format(dayDate(`${m}-01`)) : '');
+  const monthCaption = monthName(month);
 
   const weekdayNames = useMemo(
     () => Array.from({ length: 7 }, (_, i) => fmt.weekday.format(dayDate(addDays('2026-11-16', i)))), // a Monday
@@ -281,10 +298,32 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
         <h2 id="step-day" className="booking-step__title">
           <span className="booking-step__n" aria-hidden="true">1</span> {copy.steps.date}
         </h2>
-        <table className="calendar">
-          <caption className="calendar__caption">
-            <span className="sr-only">{copy.calendarCaption}, </span>
+        <div className="calendar__nav">
+          <button
+            type="button"
+            className="calendar__arrow"
+            onClick={() => setMonthIndex((i) => Math.max(i - 1, 0))}
+            disabled={monthIndex === 0}
+            aria-label={`${copy.prevMonth}${monthIndex > 0 ? ` (${monthName(months[monthIndex - 1])})` : ''}`}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          <p className="calendar__month-name" aria-live="polite">
             {monthCaption}
+          </p>
+          <button
+            type="button"
+            className="calendar__arrow"
+            onClick={() => setMonthIndex((i) => Math.min(i + 1, months.length - 1))}
+            disabled={monthIndex >= months.length - 1}
+            aria-label={`${copy.nextMonth}${monthIndex < months.length - 1 ? ` (${monthName(months[monthIndex + 1])})` : ''}`}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <table className="calendar">
+          <caption className="sr-only">
+            {copy.calendarCaption}, {monthCaption}
           </caption>
           <thead>
             <tr>
@@ -299,6 +338,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
             {weeks.map((week) => (
               <tr key={week[0]}>
                 {week.map((date) => {
+                  if (!date.startsWith(month)) return <td key={date} />;
                   const open = byDay.has(date);
                   const d = dayDate(date);
                   const n = d.getUTCDate();
@@ -313,11 +353,6 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
                           onClick={() => chooseDay(date)}
                         >
                           <span aria-hidden="true">{n}</span>
-                          {n === 1 && (
-                            <span className="calendar__month" aria-hidden="true">
-                              {fmt.shortMonth.format(d)}
-                            </span>
-                          )}
                           <span className="sr-only">{`${label}, ${copy.available}`}</span>
                         </button>
                       ) : (
