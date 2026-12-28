@@ -67,12 +67,15 @@ for (let i = 0; i < 5; i++) statuses.push((await book(`b${i}`, 100 + i, '198.51.
 check('booking: 3 per day from one address, then refused', statuses.slice(0, 3).every((s) => s === 200) && statuses.slice(3).every((s) => s === 429), statuses.join(','));
 const victim = person('victim');
 const first = await book('v', 120, '198.51.100.30', { email: victim.email });
-const again = await book('snoop', 121, '198.51.100.31', { email: victim.email });
-const againBody = await again.json();
-check('booking: an email that already has a consultation gets the same answer as a new booking', first.status === 200 && again.status === 200 && againBody.ok === true, `${again.status} ${JSON.stringify(againBody)}`);
+const second = await book('v2', 140, '198.51.100.31', { email: victim.email });
+const third = await book('snoop', 160, '198.51.100.32', { email: victim.email });
+const thirdBody = await third.json();
+const stillFree = (await (await fetch(BASE + '/api/booking/slots')).json()).slots.some((s) => s.start === slots[160].start);
+check('booking: an email can hold two consultations', first.status === 200 && second.status === 200);
+check('booking: a third gets the same answer as a new booking, but nothing is booked', third.status === 200 && thirdBody.ok === true && stillFree, `${third.status} ${JSON.stringify(thirdBody)}, slot still free: ${stillFree}`);
 statuses = [];
 for (let i = 0; i < 8; i++) statuses.push((await book(`g${i}`, 130 + i, `198.51.100.${40 + i}`)).status);
-check('booking: at most 10 a day in all', statuses.filter((s) => s === 200).length <= 10 - 5 && statuses.includes(429), statuses.join(','));
+check('booking: at most 10 a day in all', statuses.filter((s) => s === 200).length <= 10 - 6 && statuses.includes(429), statuses.join(','));
 
 /* ---------- admin portal ---------- */
 if (!PW) {
@@ -102,8 +105,22 @@ if (!PW) {
   const t = Date.now();
   r = await login('10.0.0.2');
   check('flood of wrong passwords no longer locks the owner out (slowed instead)', r.status === 200 && Date.now() - t >= 1900, `${r.status} after ${Date.now() - t} ms`);
-  for (let i = 0; i < 5; i++) await login('198.18.200.1', {}, 'wrong-password');
-  check('one address is still locked after 5 wrong passwords', (await login('198.18.200.1')).status === 429);
+  for (let i = 0; i < 3; i++) await login('198.18.200.1', {}, 'wrong-password');
+  check('one connection is locked after 3 wrong passwords (for an hour)', (await login('198.18.200.1')).status === 429);
+
+  // Sessions expire after 15 minutes without activity; the keep-alive renews them (same sign-in time).
+  const ckA = cookieOf(await login('10.0.0.5'));
+  const payloadOf = (c) => JSON.parse(Buffer.from(c.split('=')[1].split('.')[0], 'base64url').toString());
+  const pA = payloadOf(ckA);
+  check('session lasts 15 minutes without activity', Math.abs(pA.exp - Date.now() - 15 * 60_000) < 10_000, `${Math.round((pA.exp - Date.now()) / 60_000)} min`);
+  await new Promise((res) => setTimeout(res, 1100));
+  const keep = await fetch(BASE + '/api/admin/session', { method: 'POST', headers: { Cookie: ckA, Origin: ORIGIN } });
+  const pB = payloadOf(cookieOf(keep));
+  check('activity renews the session (same sign-in time, later expiry)', keep.status === 200 && pB.iat === pA.iat && pB.exp > pA.exp);
+  const keepX = await fetch(BASE + '/api/admin/session', { method: 'POST', headers: { Cookie: ckA, Origin: 'https://evil.example' } });
+  check('keep-alive refused from another website', keepX.status === 401);
+  const expired = Buffer.from(JSON.stringify({ iat: Date.now() - 20 * 60_000, exp: Date.now() - 60_000 })).toString('base64url');
+  check('an expired session is refused', (await get('/api/admin/settings', `verax_admin=${expired}.${ckA.split('.')[1]}`)).status === 401);
 
   // Two-step: turn on, then try to reuse a code.
   const ck2 = cookieOf(r);

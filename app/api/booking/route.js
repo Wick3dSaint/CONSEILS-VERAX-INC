@@ -1,5 +1,6 @@
 import { AlreadyBookedError, SlotTakenError, createBooking, isDbConfigured } from '@/lib/booking/db';
 import { notifyAlreadyBooked, notifyBooked } from '@/lib/booking/notify';
+import { BOOKING } from '@/lib/booking/config';
 import { findOfferedSlot } from '@/lib/booking/slots';
 import { DAY, clientIp, rateLimited } from '@/lib/rate-limit';
 import { guardedJson, tooFast } from '@/lib/request-guard';
@@ -38,8 +39,8 @@ export async function POST(request) {
   const lang = body?.lang === 'fr' ? 'fr' : 'en';
   const booking = { ...values, start: slot.start, lang };
   try {
-    const { id, cancelToken } = await createBooking(booking);
-    await notifyBooked({ ...booking, id }, cancelToken);
+    const { id, cancelToken, other, remindAt } = await createBooking(booking, BOOKING.timeZone);
+    await notifyBooked({ ...booking, id, other, remindAt }, cancelToken);
     console.info('[booking] Booked', id, slot.start);
     return reply({ ok: true, start: slot.start });
   } catch (error) {
@@ -48,7 +49,7 @@ export async function POST(request) {
       // Same answer as a new booking, so the form never reveals whether someone already has a consultation.
       // The email goes to that address only, and says which consultation it already has.
       await notifyAlreadyBooked(error.existing);
-      console.info('[booking] Duplicate request for booking', error.existing.id);
+      console.info('[booking] Request over the limit for bookings', error.existing.map((b) => b.id).join(', '));
       return reply({ ok: true, start: slot.start });
     }
     console.error('[booking] Could not save booking:', error?.message ?? error);

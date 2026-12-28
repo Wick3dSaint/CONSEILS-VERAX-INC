@@ -3,6 +3,7 @@ import { bookedStarts, isDbConfigured } from '@/lib/booking/db';
 import { candidateSlots } from '@/lib/booking/slots';
 import { getSettings } from '@/lib/settings';
 import { isMicrosoftConfigured } from '@/lib/microsoft';
+import { kickReminders } from '@/lib/booking/reminders';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,7 @@ const noStore = { 'Cache-Control': 'private, no-store' };
 
 /** Open slots for the next four weeks (times are ISO instants; the page shows them in Eastern Time). */
 export async function GET() {
+  kickReminders(); // also check for due reminders when people visit the booking page
   if (!isDbConfigured()) {
     return Response.json({ ok: false, error: 'unavailable' }, { status: 503, headers: noStore });
   }

@@ -243,10 +243,17 @@ Protections in place (security assessment of December 2026; see `scripts/securit
 - **Limits** (`lib/rate-limit.js`, stored in the `rate_events` table, IP addresses kept two days at most):
   contact form 5 messages an hour per connection and 40 a day in all; bookings 3 a day per connection and
   10 a day in all. Change the numbers in `app/api/contact/route.js` and `app/api/booking/route.js`.
-- **Privacy:** booking with an email that already has a consultation gets the same answer as a new booking;
-  that address is emailed which consultation it already has, and nothing new is booked.
-- **Admin portal:** 5 wrong passwords lock one connection for 15 minutes; past 30 failures overall, attempts
-  are slowed (never a full lockout). "Sign out" ends every session. Each two-step code works once.
+- **Two consultations per email at most.** A third request gets the same answer as a new booking (so the
+  form never reveals who is a client); that address is emailed which consultations it has, and nothing is booked.
+- **Reminder to cancel one of two:** when an email holds two consultations on different days, the client is
+  emailed (with a cancel link for each) 24 hours after the second booking, or 12 hours before the earlier one
+  if that's sooner. Not sent if both are on the same day, or if one is cancelled first. Checked every 5 minutes
+  while the site runs (`lib/booking/reminders.js`, started by `instrumentation.js`) and on visits to the booking
+  page; if Hostinger pauses the site, a reminder goes out at the next check.
+- **Admin portal:** 3 wrong passwords lock one connection for an hour; past 30 failures overall, attempts
+  are slowed (never a full lockout). After 15 minutes without activity the portal signs out (a warning shows
+  during the last minute); a session never lasts more than 8 hours. "Sign out" ends every session. Each
+  two-step code works once.
 - **Headers** (`next.config.mjs`): HSTS (1 year, this domain only) and a Content Security Policy that allows
   scripts only from this site (and Google Analytics when switched on).
 - **Settings only the firm can change:** turn on two-step verification in the admin portal (Security tab);

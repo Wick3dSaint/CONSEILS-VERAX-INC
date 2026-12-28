@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const TABS = [
   ['services', 'Services'],
@@ -41,6 +41,71 @@ const datesBetween = (from, to) => {
   return out;
 };
 
+/* ------------------------------------------------------------------ */
+/* Automatic sign-out after 15 minutes without activity                 */
+/* ------------------------------------------------------------------ */
+
+const IDLE_MS = 15 * 60_000;
+const WARN_MS = 60_000; // warning shown during the last minute
+const ACTIVITY_KEY = 'verax_admin_activity'; // shared by open tabs
+
+/**
+ * Activity (mouse, keyboard, touch, scrolling) renews the session on the server at most once a minute.
+ * After 15 minutes without activity in any open tab, signs out and shows the sign-in page.
+ * Returns true during the last minute, to show a warning.
+ */
+function useIdleSignOut(leaving) {
+  const [warning, setWarning] = useState(false);
+  useEffect(() => {
+    let lastActivity = Date.now();
+    let lastSaved = 0;
+    let lastPing = Date.now(); // signing in just renewed the session
+    const latest = () => {
+      let shared = 0;
+      try {
+        shared = Number(localStorage.getItem(ACTIVITY_KEY)) || 0;
+      } catch {}
+      return Math.max(lastActivity, shared);
+    };
+    const signOutIdle = () => {
+      leaving.current = true;
+      fetch('/api/admin/logout?scope=this', { method: 'POST' })
+        .catch(() => {})
+        .finally(() => window.location.replace('/admin?idle=1'));
+    };
+    const onActivity = () => {
+      const now = Date.now();
+      lastActivity = now;
+      if (now - lastSaved > 5_000) {
+        lastSaved = now;
+        try {
+          localStorage.setItem(ACTIVITY_KEY, String(now));
+        } catch {}
+      }
+      if (now - lastPing > 60_000) {
+        lastPing = now;
+        fetch('/api/admin/session', { method: 'POST' })
+          .then((r) => {
+            if (r.status === 401) signOutIdle();
+          })
+          .catch(() => {});
+      }
+    };
+    const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
+    for (const ev of events) window.addEventListener(ev, onActivity, { passive: true, capture: true });
+    const timer = setInterval(() => {
+      const idle = Date.now() - latest();
+      if (idle >= IDLE_MS) signOutIdle();
+      else setWarning(idle >= IDLE_MS - WARN_MS);
+    }, 5_000);
+    return () => {
+      clearInterval(timer);
+      for (const ev of events) window.removeEventListener(ev, onActivity, { capture: true });
+    };
+  }, [leaving]);
+  return warning;
+}
+
 export default function AdminApp({ initialSettings, services, holidays, wording, twoStepEnabled }) {
   const [tab, setTab] = useState('services');
   const [saved, setSaved] = useState(initialSettings);
@@ -49,10 +114,12 @@ export default function AdminApp({ initialSettings, services, holidays, wording,
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
+  const leaving = useRef(false); // automatic sign-out: no "unsaved changes" prompt
+  const idleWarning = useIdleSignOut(leaving);
 
   useEffect(() => {
     const warn = (e) => {
-      if (dirty) e.preventDefault();
+      if (dirty && !leaving.current) e.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
@@ -134,6 +201,9 @@ export default function AdminApp({ initialSettings, services, holidays, wording,
 
   return (
     <main className="admin-main">
+      <p className={idleWarning ? 'admin-idle-warning' : 'sr-only'} role="status" aria-live="polite">
+        {idleWarning ? 'You’ll be signed out in 1 minute because of inactivity. Move the mouse or press a key to stay signed in.' : ''}
+      </p>
       <div className="admin-head">
         <h1 className="admin-h1">Website settings</h1>
         <button type="button" className="pill pill--outline" onClick={signOut}>

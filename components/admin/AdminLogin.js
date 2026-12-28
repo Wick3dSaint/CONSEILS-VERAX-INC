@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const MESSAGES = {
   invalid: 'That password isn’t right.',
   invalid_code: 'That code isn’t right. Use the current 6-digit code from your authenticator app.',
-  locked: 'Too many attempts. Please wait 15 minutes and try again.',
+  locked: 'Too many attempts from this connection. Please wait an hour and try again.',
   not_configured: 'The admin password isn’t set up yet.',
 };
 
@@ -15,6 +15,14 @@ export default function AdminLogin() {
   const [needCode, setNeedCode] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    // Arrived here after the automatic sign-out: say why, then clean the address.
+    if (new URLSearchParams(window.location.search).get('idle') === '1') {
+      setIdle(true);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+  }, []);
   const codeRef = useRef(null);
 
   async function submit(event) {
@@ -44,6 +52,11 @@ export default function AdminLogin() {
   return (
     <form className="admin-card admin-login" onSubmit={submit}>
       <h1 className="admin-h1">Sign in</h1>
+      {idle && (
+        <p className="admin-ok" role="status">
+          You were signed out after 15 minutes without activity.
+        </p>
+      )}
       <div className="field">
         <label htmlFor="admin-password">Password</label>
         <input
