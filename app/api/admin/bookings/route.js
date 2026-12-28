@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/admin/auth';
 import { cancelBookingById, listBookings } from '@/lib/booking/db';
 import { notifyCancelled } from '@/lib/booking/notify';
+import { readJson } from '@/lib/request-guard';
 
 export const dynamic = 'force-dynamic';
 const reply = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -21,7 +22,7 @@ export async function POST(request) {
   if (!(await requireAdmin(request, { mutating: true }))) return reply({ ok: false, error: 'unauthorized' }, 401);
   let id;
   try {
-    ({ id } = JSON.parse(await request.text()));
+    ({ id } = await readJson(request, 1024));
   } catch {
     return reply({ ok: false, error: 'invalid' }, 400);
   }

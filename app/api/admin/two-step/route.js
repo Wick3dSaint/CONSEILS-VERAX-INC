@@ -1,8 +1,9 @@
 import { renderSVG } from 'uqr';
+import { readJson } from '@/lib/request-guard';
 import { NextResponse } from 'next/server';
 import {
   COOKIE,
-  checkTotp,
+  useTotp,
   cookieOptions,
   createSession,
   getTwoStep,
@@ -25,7 +26,7 @@ export async function POST(request) {
   if (!(await requireAdmin(request, { mutating: true }))) return reply({ ok: false, error: 'unauthorized' }, 401);
   let body;
   try {
-    body = JSON.parse((await request.text()).slice(0, 2048));
+    body = await readJson(request, 2048);
   } catch {
     return reply({ ok: false, error: 'invalid' }, 400);
   }
@@ -40,7 +41,7 @@ export async function POST(request) {
   }
 
   if (body?.action === 'confirm') {
-    if (!current.pending || !checkTotp(current.pending, body.code)) return reply({ ok: false, error: 'invalid_code' }, 422);
+    if (!current.pending || !(await useTotp(current.pending, body.code))) return reply({ ok: false, error: 'invalid_code' }, 422);
     await setTwoStep({ enabled: true, secret: current.pending, pending: null });
     const res = reply({ ok: true, enabled: true });
     res.cookies.set(COOKIE, createSession(current.pending), cookieOptions(request));
@@ -48,7 +49,7 @@ export async function POST(request) {
   }
 
   if (body?.action === 'disable') {
-    if (!current.enabled || !checkTotp(current.secret, body.code)) return reply({ ok: false, error: 'invalid_code' }, 422);
+    if (!current.enabled || !(await useTotp(current.secret, body.code))) return reply({ ok: false, error: 'invalid_code' }, 422);
     await setTwoStep({ enabled: false, secret: null, pending: null });
     const res = reply({ ok: true, enabled: false });
     res.cookies.set(COOKIE, createSession(null), cookieOptions(request));

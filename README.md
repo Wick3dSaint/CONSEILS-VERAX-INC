@@ -234,6 +234,33 @@ the firm's notification says to add it to the calendar by hand. Code: `lib/micro
   only yours; if staff join later, limit the app to the firm mailbox (Exchange Online “RBAC for Applications”).
 - Once Microsoft is connected, the `SMTP_*` variables are no longer used and can be removed.
 
+## Security
+
+Protections in place (security assessment of December 2026; see `scripts/security-check.mjs`):
+
+- **Forms** (contact, booking, cancellation, admin login) accept only JSON sent from this site's own pages
+  (`lib/request-guard.js`), read at most a few KB, and drop submissions sent within 3 seconds (bots).
+- **Limits** (`lib/rate-limit.js`, stored in the `rate_events` table, IP addresses kept two days at most):
+  contact form 5 messages an hour per connection and 40 a day in all; bookings 3 a day per connection and
+  10 a day in all. Change the numbers in `app/api/contact/route.js` and `app/api/booking/route.js`.
+- **Privacy:** booking with an email that already has a consultation gets the same answer as a new booking;
+  that address is emailed which consultation it already has, and nothing new is booked.
+- **Admin portal:** 5 wrong passwords lock one connection for 15 minutes; past 30 failures overall, attempts
+  are slowed (never a full lockout). "Sign out" ends every session. Each two-step code works once.
+- **Headers** (`next.config.mjs`): HSTS (1 year, this domain only) and a Content Security Policy that allows
+  scripts only from this site (and Google Analytics when switched on).
+- **Settings only the firm can change:** turn on two-step verification in the admin portal (Security tab);
+  keep multi-factor sign-in on for the Microsoft 365 account.
+
+Test after any change to forms, the admin portal or headers, against a local copy (never the live site):
+
+```bash
+EXTRA_ALLOWED_ORIGINS=http://127.0.0.1:3100 ADMIN_PASSWORD=<test password> DB_HOST=… DB_USER=… DB_PASSWORD=… DB_NAME=<test db> PORT=3100 npm start
+BASE=http://127.0.0.1:3100 ADMIN_PASSWORD=<test password> DB_HOST=… DB_USER=… DB_PASSWORD=… DB_NAME=<test db> npm run security:check
+```
+
+`EXTRA_ALLOWED_ORIGINS` is for local testing only: never set it in hPanel.
+
 ## Images: names and descriptions
 
 The site has no photos yet (the logo, icons and animation are drawn in code). For every image added later:

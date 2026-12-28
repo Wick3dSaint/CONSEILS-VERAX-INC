@@ -29,7 +29,8 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
   const blank = { ...EMPTY, preferredLanguage: lang };
   const [values, setValues] = useState(blank);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | sending | success | failure
+  const [status, setStatus] = useState('idle'); // idle | sending | success | failure | limited
+  const openedAt = useRef(Date.now());
 
   const fieldRefs = {
     firstName: useRef(null),
@@ -108,7 +109,8 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...clean, website: values.website, lang }),
+        // Time on the page: forms sent within a few seconds are from bots.
+        body: JSON.stringify({ ...clean, website: values.website, lang, elapsedMs: Date.now() - openedAt.current }),
       });
 
       if (response.ok) {
@@ -126,7 +128,7 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
         }
       }
 
-      setStatus('failure');
+      setStatus(response.status === 429 ? 'limited' : 'failure');
     } catch {
       setStatus('failure');
     }
@@ -135,6 +137,7 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
   function startOver() {
     setValues(blank);
     setErrors({});
+    openedAt.current = Date.now();
     pendingFocus.current = 'firstName';
     setStatus('idle');
   }
@@ -327,9 +330,9 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
         />
       </div>
 
-      {status === 'failure' && (
+      {(status === 'failure' || status === 'limited') && (
         <p className="form-failure" role="alert">
-          {copy.failure}
+          {status === 'limited' ? copy.rateLimited : copy.failure}
         </p>
       )}
 

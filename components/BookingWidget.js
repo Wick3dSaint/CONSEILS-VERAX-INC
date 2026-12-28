@@ -32,6 +32,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | done
+  const openedAt = useRef(Date.now());
   const [notice, setNotice] = useState('');
   const [booked, setBooked] = useState(null);
 
@@ -208,7 +209,8 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...clean, website: values.website, lang }),
+        // Time on the page: forms sent within a few seconds are from bots.
+        body: JSON.stringify({ ...clean, website: values.website, lang, elapsedMs: Date.now() - openedAt.current }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.ok) {
@@ -224,8 +226,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
         setSlot(null);
         if (!fresh.some((s) => s.date === day)) setDay(null);
         setNotice(copy.slotTaken);
-      } else if (data?.error === 'already_booked') setNotice(copy.alreadyBooked);
-      else if (res.status === 429) setNotice(copy.rateLimited);
+      } else if (res.status === 429) setNotice(copy.rateLimited);
       else if (res.status === 503) setNotice(copy.unavailable);
       else setNotice(copy.failure);
       pendingFocus.current = 'notice';

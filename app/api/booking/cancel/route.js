@@ -1,5 +1,6 @@
 import { cancelBooking, findByCancelToken, isDbConfigured } from '@/lib/booking/db';
 import { notifyCancelled } from '@/lib/booking/notify';
+import { guardedJson } from '@/lib/request-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,12 +24,9 @@ export async function GET(request) {
 
 export async function POST(request) {
   if (!isDbConfigured()) return reply({ ok: false, error: 'unavailable' }, 503);
-  let token;
-  try {
-    ({ token } = JSON.parse(await request.text()));
-  } catch {
-    return reply({ ok: false, error: 'Invalid JSON' }, 400);
-  }
+  const { body, response } = await guardedJson(request, { maxBytes: 1024, reply });
+  if (response) return response;
+  const token = body?.token;
   try {
     const booking = await cancelBooking(token);
     if (!booking) {

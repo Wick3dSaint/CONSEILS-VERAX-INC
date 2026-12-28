@@ -16,6 +16,8 @@ export default function CancelBooking({ copy, locale, keepHref, bookHref }) {
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('token') || '';
+    // Keep the secret code out of the address bar, browser history and any page statistics.
+    if (t) window.history.replaceState(window.history.state, '', window.location.pathname);
     setToken(t);
     if (!t) return setState('invalid');
     fetch(`/api/booking/cancel?token=${encodeURIComponent(t)}`, { cache: 'no-store' })

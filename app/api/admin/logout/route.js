@@ -1,8 +1,14 @@
-import { COOKIE, cookieOptions } from '@/lib/admin/auth';
+import { COOKIE, cookieOptions, endAllSessions, requireAdmin } from '@/lib/admin/auth';
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
+/** Signs out: ends every admin session (all devices), not just this browser's cookie. */
 export async function POST(request) {
-  const res = NextResponse.json({ ok: true });
+  if (await requireAdmin(request, { mutating: true })) {
+    await endAllSessions().catch((error) => console.error('[admin] Could not end sessions:', error?.message ?? error));
+  }
+  const res = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   res.cookies.set(COOKIE, '', cookieOptions(request, 0));
   return res;
 }

@@ -40,6 +40,8 @@ function loadAnalytics(id) {
     // Statistics only: no Google signals, no ad personalization; cookies kept 13 months at most.
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
+    // Page address without its query string (never send codes such as cancellation links).
+    page_location: window.location.origin + window.location.pathname,
     cookie_expires: 60 * 60 * 24 * 395,
   });
   const s = document.createElement('script');

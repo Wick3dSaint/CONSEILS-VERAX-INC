@@ -1,4 +1,25 @@
 import { FR_PATHS } from './lib/routes.js';
+import { GA_MEASUREMENT_ID } from './lib/integrations.js';
+
+// Content Security Policy: what browsers may load and run on this site. Scripts and styles come from the
+// site itself ('unsafe-inline' covers the small scripts Next.js writes into each page; a nonce would
+// require rebuilding every page on each visit). Google Analytics is allowed only when it is switched on.
+const ga = GA_MEASUREMENT_ID
+  ? { script: ' https://www.googletagmanager.com', connect: ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com', img: ' https://*.google-analytics.com https://*.googletagmanager.com' }
+  : { script: '', connect: '', img: '' };
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${ga.script}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data:${ga.img}`,
+  "font-src 'self'",
+  `connect-src 'self'${ga.connect}`,
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
 
 const frPaths = Object.entries(FR_PATHS); // [internal English path, French address]
 
@@ -33,6 +54,9 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // Browsers always use HTTPS for this domain for a year (subdomains not included).
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'Content-Security-Policy', value: CSP },
         ],
       },
     ];

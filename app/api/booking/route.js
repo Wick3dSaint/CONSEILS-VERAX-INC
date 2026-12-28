@@ -1,7 +1,8 @@
 import { AlreadyBookedError, SlotTakenError, createBooking, isDbConfigured } from '@/lib/booking/db';
-import { notifyBooked } from '@/lib/booking/notify';
+import { notifyAlreadyBooked, notifyBooked } from '@/lib/booking/notify';
 import { findOfferedSlot } from '@/lib/booking/slots';
-import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { DAY, clientIp, rateLimited } from '@/lib/rate-limit';
+import { guardedJson, tooFast } from '@/lib/request-guard';
 import { getSettings } from '@/lib/settings';
 import { validateBooking } from '@/lib/validation';
 
@@ -13,24 +14,22 @@ const reply = (body, status = 200) => Response.json(body, { status, headers: { '
 export async function POST(request) {
   if (!isDbConfigured()) return reply({ ok: false, error: 'unavailable' }, 503);
 
-  let body;
-  try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return reply({ ok: false, error: 'Payload too large' }, 413);
-    body = JSON.parse(raw);
-  } catch {
-    return reply({ ok: false, error: 'Invalid JSON' }, 400);
-  }
+  const { body, response } = await guardedJson(request, { maxBytes: MAX_BODY_BYTES, reply });
+  if (response) return response;
 
-  // Honeypot: only bots fill the hidden field. Pretend success, book nothing.
-  if (typeof body?.website === 'string' && body.website.trim() !== '') return reply({ ok: true });
-
-  if (rateLimited(`book:${clientIp(request)}`, { max: 5, windowMs: 60 * 60 * 1000 })) {
-    return reply({ ok: false, error: 'rate_limited' }, 429);
-  }
+  // Honeypot (only bots fill the hidden field) and bots that submit instantly: pretend success, book nothing.
+  if ((typeof body?.website === 'string' && body.website.trim() !== '') || tooFast(body)) return reply({ ok: true });
 
   const { values, errors, isValid } = validateBooking(body);
   if (!isValid) return reply({ ok: false, errors }, 422);
+
+  // Limits: 3 bookings a day from one connection, 10 a day in all (each sends an invitation in the firm's name).
+  if (
+    (await rateLimited(`book:ip:${clientIp(request)}`, { max: 3, windowMs: DAY })) ||
+    (await rateLimited('book:all', { max: 10, windowMs: DAY }))
+  ) {
+    return reply({ ok: false, error: 'rate_limited' }, 429);
+  }
 
   // Only slots the rules currently offer can be booked (not past, not today, not a holiday…).
   const slot = findOfferedSlot(values.start, (await getSettings()).booking);
@@ -45,7 +44,13 @@ export async function POST(request) {
     return reply({ ok: true, start: slot.start });
   } catch (error) {
     if (error instanceof SlotTakenError) return reply({ ok: false, error: 'slot_taken' }, 409);
-    if (error instanceof AlreadyBookedError) return reply({ ok: false, error: 'already_booked' }, 409);
+    if (error instanceof AlreadyBookedError) {
+      // Same answer as a new booking, so the form never reveals whether someone already has a consultation.
+      // The email goes to that address only, and says which consultation it already has.
+      await notifyAlreadyBooked(error.existing);
+      console.info('[booking] Duplicate request for booking', error.existing.id);
+      return reply({ ok: true, start: slot.start });
+    }
     console.error('[booking] Could not save booking:', error?.message ?? error);
     return reply({ ok: false, error: 'unavailable' }, 503);
   }

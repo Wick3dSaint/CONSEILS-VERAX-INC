@@ -2,6 +2,8 @@ import en from '@/lib/content/en';
 import { LIMITS, validateEnquiry } from '@/lib/validation';
 import { isMailConfigured, sendEnquiryEmail } from '@/lib/mailer';
 import { LEGAL_VERSION } from '@/lib/content/legal-en';
+import { guardedJson, tooFast } from '@/lib/request-guard';
+import { DAY, HOUR, clientIp, rateLimited } from '@/lib/rate-limit';
 
 // The form sends ids (the same in every language). Enquiry emails use the English labels.
 const CLIENT_TYPES = new Map(en.contactPage.form.clientTypes.map((t) => [t.id, t.label]));
@@ -13,32 +15,26 @@ const LANGUAGES = { fr: 'French', en: 'English' };
 
 // Generous upper bound for one enquiry, in bytes.
 const MAX_BODY_BYTES = 16 * 1024;
+const reply = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
 export async function POST(request) {
-  const declaredLength = Number(request.headers.get('content-length') ?? 0);
-  if (declaredLength > MAX_BODY_BYTES) {
-    return Response.json({ ok: false, error: 'Payload too large' }, { status: 413 });
-  }
+  const { body, response } = await guardedJson(request, { maxBytes: MAX_BODY_BYTES, reply });
+  if (response) return response;
 
-  let body;
-  try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) {
-      return Response.json({ ok: false, error: 'Payload too large' }, { status: 413 });
-    }
-    body = JSON.parse(raw);
-  } catch {
-    return Response.json({ ok: false, error: 'Invalid JSON' }, { status: 400 });
-  }
-
-  // Honeypot: a hidden field that only bots fill in. Pretend success, keep nothing.
-  if (typeof body?.website === 'string' && body.website.trim() !== '') {
-    return Response.json({ ok: true });
+  // Honeypot (a hidden field only bots fill in) and bots that submit instantly: pretend success, keep nothing.
+  if ((typeof body?.website === 'string' && body.website.trim() !== '') || tooFast(body)) {
+    return reply({ ok: true });
   }
 
   const { values, errors, isValid } = validateEnquiry(body);
-  if (!isValid) {
-    return Response.json({ ok: false, errors }, { status: 422 });
+  if (!isValid) return reply({ ok: false, errors }, 422);
+
+  // Limits: 5 messages an hour from one connection, 40 a day in all.
+  if (
+    (await rateLimited(`contact:ip:${clientIp(request)}`, { max: 5, windowMs: HOUR })) ||
+    (await rateLimited('contact:all', { max: 40, windowMs: DAY }))
+  ) {
+    return reply({ ok: false, error: 'rate_limited' }, 429);
   }
 
   const enquiry = {
@@ -64,14 +60,14 @@ export async function POST(request) {
     } catch (error) {
       console.error('[contact] Email delivery failed:', error?.message ?? error);
       // The visitor sees the failure message, which tells them to email the firm directly.
-      return Response.json({ ok: false, error: 'Delivery failed' }, { status: 502 });
+      return reply({ ok: false, error: 'Delivery failed' }, 502);
     }
   } else {
     // Email is not configured (SMTP_USER / SMTP_PASS missing). Personal information is never written to
     // the server log: the visitor is told the message didn't go through and to email the firm directly.
     console.error('[contact] Email not configured; enquiry not delivered', enquiry.receivedAt);
-    return Response.json({ ok: false, error: 'Delivery unavailable' }, { status: 503 });
+    return reply({ ok: false, error: 'Delivery unavailable' }, 503);
   }
 
-  return Response.json({ ok: true });
+  return reply({ ok: true });
 }

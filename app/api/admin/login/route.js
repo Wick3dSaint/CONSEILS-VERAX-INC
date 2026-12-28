@@ -1,16 +1,17 @@
 import {
   COOKIE,
   checkPassword,
-  checkTotp,
+  useTotp,
   clearFailures,
   cookieOptions,
   createSession,
   getTwoStep,
-  isLockedOut,
+  loginThrottle,
   passwordConfigured,
   recordFailure,
 } from '@/lib/admin/auth';
 import { clientIp } from '@/lib/rate-limit';
+import { guardedJson } from '@/lib/request-guard';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,14 +20,13 @@ const reply = (body, status = 200) => NextResponse.json(body, { status, headers:
 export async function POST(request) {
   if (!passwordConfigured()) return reply({ ok: false, error: 'not_configured' }, 503);
   const ip = clientIp(request);
-  if (await isLockedOut(ip)) return reply({ ok: false, error: 'locked' }, 429);
+  const { body, response } = await guardedJson(request, { maxBytes: 4096, reply });
+  if (response) return response;
 
-  let body;
-  try {
-    body = JSON.parse((await request.text()).slice(0, 4096));
-  } catch {
-    return reply({ ok: false, error: 'invalid' }, 400);
-  }
+  const { locked, slow } = await loginThrottle(ip);
+  if (locked) return reply({ ok: false, error: 'locked' }, 429);
+  // Many failures overall (possibly from many addresses): slow every attempt down instead of locking the owner out.
+  if (slow) await new Promise((resolve) => setTimeout(resolve, 2000));
 
   if (!checkPassword(body?.password)) {
     await recordFailure(ip);
@@ -36,7 +36,7 @@ export async function POST(request) {
   const twoStep = await getTwoStep().catch(() => ({ enabled: false, secret: null }));
   if (twoStep.enabled) {
     if (!body?.code) return reply({ ok: false, error: 'code_required' }, 401);
-    if (!checkTotp(twoStep.secret, body.code)) {
+    if (!(await useTotp(twoStep.secret, body.code))) {
       await recordFailure(ip);
       return reply({ ok: false, error: 'invalid_code' }, 401);
     }

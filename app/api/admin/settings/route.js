@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { listBookings } from '@/lib/booking/db';
 import { candidateSlots } from '@/lib/booking/slots';
 import { getSettings, saveSettings, validateSettings } from '@/lib/settings';
+import { readJson } from '@/lib/request-guard';
 
 export const dynamic = 'force-dynamic';
 const reply = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -16,7 +17,7 @@ export async function PUT(request) {
   if (!(await requireAdmin(request, { mutating: true }))) return reply({ ok: false, error: 'unauthorized' }, 401);
   let body;
   try {
-    body = JSON.parse((await request.text()).slice(0, 100_000));
+    body = await readJson(request, 100_000);
   } catch {
     return reply({ ok: false, error: 'invalid' }, 400);
   }
