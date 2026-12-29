@@ -79,9 +79,6 @@ export default function Footer({ dict, lang }) {
         <div className="footer-bottom">
           <p>
             © {year} {site.legalName} {footer.rights}
-            {/* Link back required by the DB-IP Lite license (CC BY 4.0); the data picks French for Québec visitors. */}
-            {' · '}
-            <a href="https://db-ip.com">{footer.geoAttribution}</a>
           </p>
           <nav aria-label={legal.footerLabel}>
             <ul className="footer-legal">
@@ -99,6 +96,11 @@ export default function Footer({ dict, lang }) {
               )}
             </ul>
           </nav>
+          {/* Link back required by the DB-IP Lite license (CC BY 4.0); the data picks French for Québec visitors.
+              Kept as small as it can be while staying readable. */}
+          <p className="geo-credit">
+            <a href="https://db-ip.com">{footer.geoAttribution}</a>
+          </p>
         </div>
       </div>
     </footer>
