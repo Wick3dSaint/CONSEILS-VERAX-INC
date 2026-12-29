@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getDictionary, hasLocale } from '@/lib/i18n';
+import { WORDMARK_CLIP, WORDMARK_DOT, WORDMARK_PATHS, WORDMARK_VIEWBOX } from '@/components/Logo';
 
 // The picture shown when a link to the site is shared (messages, LinkedIn, Facebook…).
 export const alt = 'Conseils Verax';
@@ -44,16 +45,18 @@ export default async function Image({ params }) {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: '0.32em' }}>CONSEILS</span>
-          <svg width="196" height="36" viewBox="-1 -1 556.4 102">
-            <path
-              d="M2.2 2.2L42.2 97.8L82.2 2.2M184.2 2.2H134.2V97.8H184.2M134.2 50H176.2M240.2 97.8V2.2H266.4A25.8 25.8 0 0 1 266.4 53.8H240.2M267.2 53.8L292.2 97.8M342.2 97.8L382.2 2.2L422.2 97.8M476.2 2.2L552.2 97.8M552.2 2.2L476.2 97.8"
-              fill="none"
-              stroke={INK}
-              strokeWidth="6.4"
-              strokeLinecap="square"
-              strokeMiterlimit="12"
-            />
-            <circle cx="382.2" cy="69" r="8.6" fill={GOLD} />
+          <svg width="199.3" height="36" viewBox={WORDMARK_VIEWBOX}>
+            <defs>
+              <clipPath id="verax-cap">
+                <rect {...WORDMARK_CLIP} />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#verax-cap)" fill="none" stroke={INK} strokeWidth="6.4" strokeLinecap="butt" strokeLinejoin="miter" strokeMiterlimit="12">
+              {WORDMARK_PATHS.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+            <circle {...WORDMARK_DOT} fill={GOLD} />
           </svg>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Cormorant', fontSize: 150, fontWeight: 300, lineHeight: 0.9, letterSpacing: '-0.025em' }}>

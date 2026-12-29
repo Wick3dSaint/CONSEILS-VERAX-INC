@@ -17,7 +17,7 @@ export default function Footer({ dict, lang }) {
           <div className="footer-brand">
             <p className="footer-logo" aria-hidden="true">
               <span>Conseils</span>
-              <Wordmark width={109} height={20} />
+              <Wordmark width={110.7} height={20} />
             </p>
             <p className="footer-tagline">{site.signoff}</p>
           </div>

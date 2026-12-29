@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <defs><clipPath id="c"><rect x="-10" y="0" width="110" height="100"/></clipPath></defs>
   <rect width="72" height="72" rx="17" fill="#0c1322"/>
   <g transform="translate(18.7 16) scale(.4)">
-    <path d="M3.3 96.7L43.3 3.3L83.3 96.7" fill="none" stroke="#efe9dd" stroke-width="6.6" stroke-linecap="square" stroke-miterlimit="12"/>
+    <path d="M-1.54 108L43.3 3.3L88.14 108" clip-path="url(#c)" fill="none" stroke="#efe9dd" stroke-width="6.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="12"/>
     <circle cx="43.3" cy="69" r="8.8" fill="#d3ac6c"/>
   </g>
 </svg>
