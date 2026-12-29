@@ -1,10 +1,11 @@
 # Conseils Verax Inc. — website
 
-Marketing website for **Conseils Verax Inc.**, a Canadian accounting and advisory firm.
-*Verax* is Latin for *truthful*; the mark is a spirit level at rest: "On the level."
+Marketing website for **Conseils Verax Inc.**, an accounting, tax and advisory firm serving Ontario and Québec.
+*Verax* is Latin for *truthful*. The public pages use the "Ledger" design (dark navy, cream and gold); the logo is
+"Conseils" above "VERAX", the A marked with a gold dot.
 
-Built with **Next.js 16 (App Router)**, **React 19** and JavaScript, styled with a single plain-CSS file
-(`app/globals.css`), in French and English. It has no Tailwind and no UI libraries. Its extra dependencies are `nodemailer` (sends email through your own mailbox), `mysql2` (stores bookings and settings in your Hostinger database) and `uqr` (draws the two-step verification QR code).
+Built with **Next.js 16 (App Router)**, **React 19** and JavaScript, styled with plain CSS
+(`app/[lang]/site.css` for the public pages, `app/globals.css` for the admin portal), in French and English. It has no Tailwind and no UI libraries. Its extra dependencies are `nodemailer` (sends email through your own mailbox), `mysql2` (stores bookings and settings in your Hostinger database) and `uqr` (draws the two-step verification QR code).
 
 ## Running the site
 
@@ -30,7 +31,7 @@ npm run build
 npm start
 ```
 
-The Inter font is downloaded from Google Fonts **at build time** by `next/font` and then self-hosted, so
+The fonts (Cormorant and Hanken Grotesk on the public pages, Inter in the admin portal) are downloaded from Google Fonts **at build time** by `next/font` and then self-hosted, so
 visitors' browsers never contact Google. The build machine needs internet access.
 
 ## Where things live
@@ -43,13 +44,15 @@ visitors' browsers never contact Google. The build machine needs internet access
 | Language helpers (URLs, metadata, dictionaries) | `lib/i18n.js` |
 | Language choice for visitors (cookie → Québec IP → browser → English) | `proxy.js` |
 | Québec IP ranges and lookup | `lib/geo/quebec-ranges.json`, `lib/geo/quebec.js` |
-| Global styles and design tokens (colours, radii, type scale) | `app/globals.css` (top of file) |
+| Public pages: styles and design tokens (colours, type, spacing) | `app/[lang]/site.css` (tokens at the top) |
+| Admin portal styles | `app/globals.css` |
 | Pages (one file serves both languages) | `app/[lang]/page.js` (home), `app/[lang]/services`, `…/about` (About us, including our approach; `/approach` redirects there), `…/clients` (switched off for now: set `SHOW_CLIENTS` in `lib/i18n.js` to `true` to bring back the page, the home page's “Who we serve” section and their links; `/clients` redirects to Services meanwhile), `…/contact` |
 | Contact form (browser side) | `components/ContactForm.js` |
 | Contact form endpoint | `app/api/contact/route.js` (email sending: `lib/mailer.js`) |
 | Form validation, shared by the form and the endpoint | `lib/validation.js` |
-| Logo mark (React component, colours as props) | `components/Logo.js` |
-| Animated spirit level | `components/Level.js`, keyframes in `app/globals.css` |
+| Logo (wordmark and V mark) | `components/Logo.js` |
+| Landing film, picture panels, services list with its changing picture, statement that lights up on scroll | `components/HeroFilm.js`, `Panels.js`, `ServiceEntries.js`, `RevealText.js` |
+| Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`) |
 | Language switcher | `components/LanguageSwitcher.js` |
 | Online booking (rules, holidays, storage, emails) | `lib/booking/`, page `app/[lang]/book`, widget `components/BookingWidget.js` |
 | Admin portal (settings, bookings, security) | `app/admin`, `components/admin/`, `app/api/admin/`, `lib/admin/auth.js`, `lib/settings.js` |
@@ -124,8 +127,8 @@ appear in the menu.
 
 ## About page
 
-`/fr/about` and `/en/about` — About us and our approach on one page: story, who you'll work with, the meaning of
-*verax*, "On the level", the six commitments, how we work and the pledge. Content: `aboutPage` (story, team) and
+`/fr/about` and `/en/about` — About us and our approach on one page: the meaning of *verax* and a note from Jeff, who
+you'll work with, the six commitments, how we work and the pledge. Content: `aboutPage` (title, note, team) and
 `approach` (everything else) in `lib/content/en.js` and `fr.js`. The old `/approach` address redirects here
 permanently. Still to supply: a professional designation, if any ([CONFIRM] — `credentials`, shown after the
 title when filled in) and a photo (the logo stands in for now). Setting `aboutPage.draft` to `true` keeps the
@@ -270,7 +273,7 @@ BASE=http://127.0.0.1:3100 ADMIN_PASSWORD=<test password> DB_HOST=… DB_USER=�
 
 ## Images: names and descriptions
 
-The site has no photos yet (the logo, icons and animation are drawn in code). For every image added later:
+The design's pictures and film are in `public/media/` (see `THIRD-PARTY-NOTICES.md`). For every image added later:
 
 - **File name**: lowercase words joined by hyphens that describe the picture and the service, e.g.
   `jeff-fondateur-conseils-verax-comptable.jpg` or `bureau-conseils-verax-montreal.jpg` — no `IMG_1234.jpg`.
@@ -371,8 +374,8 @@ log and nobody is notified.
 - [x] Search engines: each page lists its French and English versions; `/sitemap.xml` (`app/sitemap.js`) and
       `/robots.txt` (`app/robots.js`); the firm's details in schema.org form (`AccountingService`, in
       `app/[lang]/layout.js`; facts from the site only, no street address).
-- [x] Social-share image, generated per language (`app/[lang]/opengraph-image.js`, Inter from
-      `assets/fonts`, SIL Open Font License).
+- [x] Social-share image, generated per language (`app/[lang]/opengraph-image.js`, Cormorant and
+      Inter from `assets/fonts`, SIL Open Font License).
 - [ ] Google Search Console and Business Profile — see **To do (firm)** above.
 - [ ] Check the site on a real phone, and with a screen reader if possible.
 - [x] The © year in the footer updates by itself (pages are refreshed every minute).
@@ -380,18 +383,15 @@ log and nobody is notified.
 
 ## Design notes
 
-- **Tokens:** ink `#1d1d1f`, secondary text `#424245`, muted `#6e6e73` (`#a1a1a6` on dark), paper
-  `#f5f5f7`, hairline `#d2d2d7`, Verity green `#0a6e5c` (hover `#07493d`), bubble mint `#5fd3b3`
-  (on dark backgrounds only). Two additions that weren't in the original token list: error red `#b42318`,
-  and form-field borders in `#86868b`, because `#d2d2d7` is too faint for input outlines (WCAG asks for
-  3:1).
-- **Radii:** panels 28px, cards 22px, inner boxes 20px, pills 980px. The content column is 1040px wide
-  with 22px side padding.
-- **Motion:** content blocks (headings, cards, tiles, panels) fade and slide in the first time they scroll into
-  view, and the spirit level only plays once at least half of it is on screen (`components/ScrollReveal.js`;
-  blocks are chosen by selector there, so pages need no extra markup). Heroes fade in on load; cards scale
-  gently on hover. Whatever is on screen when a page loads shows immediately. With reduced motion requested,
-  or without JavaScript, nothing moves and everything is visible.
+- **Design:** "Ledger" (from the firm's own design files). Tokens at the top of `app/[lang]/site.css`: background
+  `#0c1322`, ink `#efe9dd`, muted `#abb1c0`, lines `#2b3550`, gold `#d3ac6c`, cards `#d9d2c3`; Cormorant for
+  headings, Hanken Grotesk for text. The site's older form, calendar, FAQ and legal-page styles are kept in the
+  same file, with their old colour names mapped onto this palette.
+- **Motion:** the landing film loops and pauses off screen (pause button in its corner); the title comes into
+  focus word by word; picture panels widen on hover or tap; the promise statement lights up as you scroll; the
+  services picture changes with the service being read. With reduced motion or data saving requested, the film
+  is not even downloaded (a still picture shows instead) and nothing moves. The scroll effect, panels and title
+  animation are adapted from React Bits (MIT + Commons Clause, credited in the code).
 - **Accessibility:** a skip link, semantic landmarks, `aria-current` on the active navigation link, visible
   focus rings, labelled SVGs, form errors linked to their fields with `aria-describedby`, and focus moved
   to the first invalid field. Text meets 4.5:1 contrast.

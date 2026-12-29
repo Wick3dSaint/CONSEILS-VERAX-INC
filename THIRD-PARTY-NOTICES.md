@@ -1,25 +1,32 @@
 # Third-party notices and image rights
 
-Checked on 2026-12-13. Re-check whenever an image, font, data source or package is added.
+Checked on 2026-12-29. Re-check whenever an image, font, data source or package is added.
 
 ## Images
 
 | Asset | Where | Rights |
 | --- | --- | --- |
-| Level logo (`components/Logo.js`, `app/icon.svg`) | Header, favicon, share image | Drawn for Conseils Verax for this site (original SVG code). |
-| Service and interface icons (`components/Icon.js`) | Throughout | Drawn for this site (original SVG code). |
-| Spirit-level animation (`components/Level.js`) | Home, About | Drawn for this site (original SVG code). |
+| Logo: wordmark and V mark (`components/Logo.js`, `app/icon.svg`) | Header, footer, favicon, share image, admin | From the firm's Ledger design files (SVG code). |
+| Pictures and landing film (`public/media/`: calendar, columns, keys, ledger, pages, sheets, stairs, tape; `ledger.mp4`) | Home, Services, About | Computer-rendered images from the firm's Ledger design files. The design notes say the films were "modelled and rendered for Conseils Verax"; the firm's owner confirmed on 2026-12-29 that the pictures and film were made for the firm. |
+| Service and interface icons (`components/Icon.js`) | Clients page (switched off) | Drawn for this site (original SVG code). |
 | Share image (`app/[lang]/opengraph-image.js`) | Link previews | Generated from the site's own text and logo. |
 
-There are **no photographs, stock images or third-party illustrations** on the site. Before adding any
-(including a portrait), keep proof of the right to use it: the photographer's licence or written permission,
-and the consent of any person shown.
+There are **no stock photos or third-party illustrations** on the site. Before adding any (including a
+portrait), keep proof of the right to use it: the photographer's licence or written permission, and the
+consent of any person shown.
+
+## Code adapted from others
+
+| Code | Licence |
+| --- | --- |
+| Scroll reveal, picture panels and title animation (`components/RevealText.js`, `Panels.js`, home page title), adapted from React Bits by David Haz | MIT + Commons Clause: may be used as part of a website; the components themselves may not be sold or redistributed. |
 
 ## Fonts
 
 | Font | Use | Licence |
 | --- | --- | --- |
-| Inter (`next/font/google`, served from this site; `assets/fonts/Inter-400.woff`, `Inter-600.woff`) | All text; share image | SIL Open Font License 1.1 — copy in `assets/fonts/OFL-LICENSE.txt`. Commercial use allowed. |
+| Cormorant and Hanken Grotesk (`next/font/google`, served from this site; `assets/fonts/Cormorant-300.ttf`) | Public pages; share image | SIL Open Font License 1.1 — copy in `assets/fonts/OFL-Cormorant.txt`. Commercial use allowed. |
+| Inter (`next/font/google`, served from this site; `assets/fonts/Inter-400.woff`, `Inter-600.woff`) | Admin portal; share image | SIL Open Font License 1.1 — copy in `assets/fonts/OFL-LICENSE.txt`. Commercial use allowed. |
 
 ## Data
 

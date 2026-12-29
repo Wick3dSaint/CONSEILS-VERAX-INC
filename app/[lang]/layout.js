@@ -1,19 +1,16 @@
-import { Inter } from 'next/font/google';
+import { Cormorant, Hanken_Grotesk } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import ScrollReveal from '@/components/ScrollReveal';
 import CookieConsent from '@/components/CookieConsent';
 import { ANALYTICS_ENABLED, GA_MEASUREMENT_ID, GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_SITE_VERIFICATION } from '@/lib/integrations';
 import { SITE_URL, getContent, hasLocale, localePath, locales } from '@/lib/i18n';
-import '../globals.css';
+import './site.css';
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-  variable: '--font-inter',
-});
+// The Ledger design's type: Cormorant for headings, Hanken Grotesk for text (both free, from Google Fonts,
+// downloaded at build time and served from this site).
+const cormorant = Cormorant({ subsets: ['latin'], weight: ['300', '400', '500'], display: 'swap', variable: '--font-cormorant' });
+const hanken = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', variable: '--font-hanken' });
 
 // Pre-built and refreshed in the background at most once a minute; saving in the admin portal refreshes it at once.
 export const revalidate = 60;
@@ -61,7 +58,16 @@ function firmData(dict, lang) {
     description: site.description,
     email: site.email,
     telephone: `+1-${site.phone}`,
-    areaServed: { '@type': 'Country', name: 'Canada' },
+    areaServed: [
+      { '@type': 'State', name: 'Ontario' },
+      { '@type': 'State', name: 'Québec' },
+    ],
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '17:00',
+    },
     ...(GOOGLE_BUSINESS_PROFILE_URL ? { sameAs: [GOOGLE_BUSINESS_PROFILE_URL] } : {}),
     knowsLanguage: ['fr', 'en'],
     hasOfferCatalog: {
@@ -76,7 +82,7 @@ function firmData(dict, lang) {
 }
 
 export const viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#0c1322',
 };
 
 export default async function RootLayout({ children, params }) {
@@ -85,7 +91,7 @@ export default async function RootLayout({ children, params }) {
   const dict = await getContent(lang);
 
   return (
-    <html lang={dict.site.locale} className={inter.variable}>
+    <html lang={dict.site.locale} className={`${cormorant.variable} ${hanken.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           {dict.ui.skipLink}
@@ -99,7 +105,6 @@ export default async function RootLayout({ children, params }) {
           {children}
         </main>
         <Footer dict={dict} lang={lang} />
-        <ScrollReveal />
         <script
           type="application/ld+json"
           // JSON with "<" escaped, so it can't close the script tag.

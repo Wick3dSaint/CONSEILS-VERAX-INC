@@ -241,7 +241,7 @@ export default function BookingWidget({ copy, lang, locale, timeZone, homeHref }
   if (status === 'done' && booked) {
     return (
       <div className="form-success booking-done">
-        <LogoMark width={64} height={32} />
+        <LogoMark width={40} height={44} />
         <h2 className="form-success__title" ref={refs.done} tabIndex={-1}>
           {copy.success.title}
         </h2>

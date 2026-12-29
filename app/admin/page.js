@@ -16,7 +16,7 @@ function Shell({ children }) {
     <div className="admin">
       <header className="admin-top">
         <div className="admin-top__brand">
-          <LogoMark width={34} height={17} />
+          <LogoMark width={16} height={18} />
           <span>Conseils Verax · Admin</span>
         </div>
       </header>
@@ -58,7 +58,7 @@ export default async function AdminPage() {
   const holidays = [...quebecHolidays(year), ...quebecHolidays(year + 1)].filter((h) => h.date >= today).slice(0, 10);
   const services = en.services.map((s, i) => ({ id: s.id, en: s.title, fr: fr.services[i].title }));
   const wording = {
-    heading: { en: en.home.servicesBand.title.rest, fr: fr.home.servicesBand.title.rest },
+    heading: { en: en.home.servicesBand.title, fr: fr.home.servicesBand.title },
     numberWords: { en: en.ui.numberWords, fr: fr.ui.numberWords },
   };
 

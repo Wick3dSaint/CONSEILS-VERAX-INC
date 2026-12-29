@@ -3,6 +3,7 @@ import { localePath } from '@/lib/i18n';
 import { EmailLink, PhoneLink } from './ContactDetails';
 import { CookieSettingsButton } from './CookieConsent';
 import { ANALYTICS_ENABLED } from '@/lib/integrations';
+import { Wordmark } from './Logo';
 
 export default function Footer({ dict, lang }) {
   const { footer, services, site, legal } = dict;
@@ -11,8 +12,16 @@ export default function Footer({ dict, lang }) {
 
   return (
     <footer className="site-footer">
-      <div className="container">
-        <div className="footer-grid">
+      <div className="wrap">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <p className="footer-logo" aria-hidden="true">
+              <span>Conseils</span>
+              <Wordmark width={109} height={20} />
+            </p>
+            <p className="footer-tagline">{site.signoff}</p>
+          </div>
+
           <section aria-labelledby="footer-services">
             <h2 id="footer-services" className="footer-heading">
               {footer.servicesHeading}
@@ -20,7 +29,9 @@ export default function Footer({ dict, lang }) {
             <ul className="footer-list">
               {services.map((s) => (
                 <li key={s.id}>
-                  <Link href={localePath(lang, `/services#${s.id}`)}>{s.shortLabel}</Link>
+                  <Link className="ul" href={localePath(lang, `/services#${s.id}`)}>
+                    {s.shortLabel}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -33,7 +44,9 @@ export default function Footer({ dict, lang }) {
             <ul className="footer-list">
               {footer.firmLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={localePath(lang, l.href)}>{l.label}</Link>
+                  <Link className="ul" href={localePath(lang, l.href)}>
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -50,6 +63,7 @@ export default function Footer({ dict, lang }) {
               <li>
                 <PhoneLink phone={site.phone} />
               </li>
+              <li>{site.hours}</li>
               <li>{site.area}</li>
               {site.googleProfile && (
                 <li>
@@ -62,31 +76,29 @@ export default function Footer({ dict, lang }) {
           </section>
         </div>
 
-        <nav className="footer-legal" aria-label={legal.footerLabel}>
-          <ul>
-            {legal.links.map((l) => (
-              <li key={l.href}>
-                <Link href={localePath(lang, l.href)}>{l.label}</Link>
-              </li>
-            ))}
-            {ANALYTICS_ENABLED && (
-              <li>
-                <CookieSettingsButton label={legal.consent.settings} />
-              </li>
-            )}
-          </ul>
-        </nav>
-
         <div className="footer-bottom">
           <p>
             © {year} {site.legalName} {footer.rights}
             {/* Link back required by the DB-IP Lite license (CC BY 4.0); the data picks French for Québec visitors. */}
-            <span className="footer-credit">
-              {' · '}
-              <a href="https://db-ip.com">{footer.geoAttribution}</a>
-            </span>
+            {' · '}
+            <a href="https://db-ip.com">{footer.geoAttribution}</a>
           </p>
-          <p>{site.signoff}</p>
+          <nav aria-label={legal.footerLabel}>
+            <ul className="footer-legal">
+              {legal.links.map((l) => (
+                <li key={l.href}>
+                  <Link className="ul" href={localePath(lang, l.href)}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              {ANALYTICS_ENABLED && (
+                <li>
+                  <CookieSettingsButton label={legal.consent.settings} />
+                </li>
+              )}
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>

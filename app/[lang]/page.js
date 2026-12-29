@@ -1,9 +1,11 @@
 import Link from 'next/link';
-import { SHOW_CLIENTS, getContent, localePath, pageMetadata } from '@/lib/i18n';
-import { Icon } from '@/components/Icon';
-import { Level } from '@/components/Level';
-import { Chevron, Headline, MoreLink } from '@/components/Text';
+import HeroFilm from '@/components/HeroFilm';
+import Panels from '@/components/Panels';
+import RevealText from '@/components/RevealText';
 import { EmailLink, PhoneLink } from '@/components/ContactDetails';
+import { Headline } from '@/components/Text';
+import { SERVICE_PICTURES } from '@/lib/service-pictures';
+import { getContent, localePath, pageMetadata } from '@/lib/i18n';
 
 // Pre-built and refreshed in the background at most once a minute; saving in the admin portal refreshes it at once.
 export const revalidate = 60;
@@ -16,152 +18,103 @@ export async function generateMetadata({ params }) {
 
 export default async function HomePage({ params }) {
   const { lang } = await params;
-  const dict = await getContent(lang);
-  const { clientSegments, home, services, site, ui } = dict;
+  const { home, services, site, ui } = await getContent(lang);
+  const { hero, servicesBand, promise, help } = home;
   const lp = (path) => localePath(lang, path);
-  const { hero, feature, servicesBand, promise, serve, help } = home;
+  let word = 0;
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="hero hero--home" aria-labelledby="home-title">
-        <div className="container hero-home fade-up">
-          <Headline as="h1" id="home-title" title={hero.title} className="display" />
-          <ul className="hero-rows">
-            {hero.rows.map((row) => (
-              <li key={row.link.label} className="hero-row">
-                <span className="round-icon">
-                  <Icon name={row.icon} size={20} />
-                </span>
-                <p>
-                  {row.text}{' '}
-                  <MoreLink href={lp(row.link.href)} className="more-link--strong">
-                    {row.link.label}
-                  </MoreLink>
-                </p>
-              </li>
+      {/* 1. Landing film */}
+      <section className="hero--film" aria-labelledby="home-title">
+        <HeroFilm t={hero} labels={{ pause: ui.pauseFilm, play: ui.playFilm }} bookHref={lp(hero.book.href)}>
+          <h1 id="home-title" className="display">
+            {hero.title.map((line, i) => (
+              <span key={i}>
+                {i > 0 && <br />}
+                {line.flatMap((w) => [
+                  <span key={w} className="bw" style={{ '--i': word++ }}>
+                    {w}
+                  </span>,
+                  ' ',
+                ])}
+              </span>
             ))}
-          </ul>
-        </div>
+          </h1>
+        </HeroFilm>
       </section>
 
-      {/* 2. Grey band: the services at a glance (names only; the details are on /services) */}
-      <section className="band" aria-labelledby="services-band-title">
-        <div className="container">
-          <Headline id="services-band-title" title={servicesBand.title} />
-          <ul className="service-grid">
-            {services.map((s) => (
-              <li key={s.id} className="tile service-tile-home card-hover">
-                <span className="tile__icon">
-                  <Icon name={s.icon} size={28} />
-                </span>
-                <h3 className="tile__title">
-                  <Link href={lp(`/services#${s.id}`)} className="stretched-link">
-                    {s.title}
-                  </Link>
-                </h3>
-                <span className="more-link tile__more" aria-hidden="true">
-                  {ui.learnMore}
-                  <Chevron />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* 2. Services, as picture panels (only those switched on in the admin portal) */}
+      <section id="services" className="wrap panels-section" aria-labelledby="services-title">
+        <h2 id="services-title" className="title">
+          {servicesBand.title}
+        </h2>
+        <Panels
+          ask={servicesBand.ask}
+          included={servicesBand.included}
+          items={services.map((s) => ({
+            id: s.id,
+            name: s.title,
+            summary: s.summary,
+            image: SERVICE_PICTURES[s.id],
+            askHref: `${lp('/contact')}?service=${s.id}#message`,
+            includedHref: lp(`/services#${s.id}`),
+          }))}
+        />
       </section>
 
-      {/* 3. Black feature panel */}
-      <section className="section section--tight" aria-labelledby="feature-title">
-        <div className="container">
-          <div className="panel panel--black on-dark feature">
-            <p className="eyebrow eyebrow--mint">{feature.label}</p>
-            <h2 id="feature-title" className="feature__word">
-              <span lang="la">{feature.word}</span> <em className="hl-rest">{feature.partOfSpeech}</em>
-            </h2>
-            <p className="feature__line">
-              <span className="hl-lead">{feature.line.lead}</span> <span className="hl-rest">{feature.line.rest}</span>
-            </p>
-            <Level size="small" label={ui.levelLabel} className="feature__level" />
-            <p className="feature__caption">{feature.caption}</p>
-            <MoreLink href={lp(feature.link.href)}>{feature.link.label}</MoreLink>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. The Verax promise */}
-      <section className="section" aria-labelledby="promise-title">
-        <div className="container">
-          <Headline id="promise-title" title={promise.title} />
-          <ol className="tile-grid tile-grid--3">
+      {/* 3. The promise */}
+      <section className="section" aria-label={promise.link.label}>
+        <div className="wrap stack">
+          <RevealText className="statement" text={promise.statement} />
+          <dl className="tri">
             {promise.items.map((item) => (
-              <li key={item.numeral} className="tile">
-                <span className="numeral" aria-hidden="true">
-                  {item.numeral}
-                </span>
-                <h3 className="tile__title">{item.title}</h3>
-                <p className="tile__text">{item.text}</p>
-              </li>
+              <div key={item.title}>
+                <dt className="term">{item.title}</dt>
+                <dd className="body">{item.text}</dd>
+              </div>
             ))}
-          </ol>
-          <p className="section-link">
-            <MoreLink href={lp(promise.link.href)}>{promise.link.label}</MoreLink>
-          </p>
+          </dl>
+          <div>
+            <Link className="textlink" href={lp(promise.link.href)}>
+              {promise.link.label}
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 5. Who we serve (switched off for now — see SHOW_CLIENTS in lib/i18n.js) */}
-      {SHOW_CLIENTS && (
-        <section className="section section--flush-top" aria-labelledby="serve-title">
-          <div className="container">
-            <Headline id="serve-title" title={serve.title} />
-            <ul className="tile-grid tile-grid--3">
-              {clientSegments.map((c) => (
-                <li key={c.id} className="tile tile--link card-hover">
-                  <span className="tile__icon">
-                    <Icon name={c.icon} size={28} />
-                  </span>
-                  <h3 className="tile__title">
-                    <Link href={lp(`/clients#${c.id}`)} className="stretched-link">
-                      {c.title}
-                    </Link>
-                  </h3>
-                  <span className="more-link tile__more" aria-hidden="true">
-                    {ui.learnMore}
-                    <Chevron />
-                  </span>
-                </li>
-              ))}
-            </ul>
+      {/* 4. Help is here */}
+      <section className="section" aria-labelledby="help-title">
+        <div className="wrap home-help">
+          <div className="closing">
+            <Headline id="help-title" title={help.title} className="title title--sub" />
+            <p className="lede">{help.text}</p>
+            <Link className="btn" href={lp(help.link.href)}>
+              {help.link.label}
+            </Link>
           </div>
-        </section>
-      )}
-
-      {/* 6. Help is here */}
-      <section className="section section--flush-top" aria-labelledby="help-title">
-        <div className="container">
-          <Headline id="help-title" title={help.title} />
-          <div className="help-grid">
-            <div className="help-card help-card--dark on-dark">
-              <p className="eyebrow eyebrow--mint">{help.consult.eyebrow}</p>
-              <h3 className="help-card__title">{help.consult.title}</h3>
-              <p className="help-card__text">{help.consult.text}</p>
-              <MoreLink href={lp(help.consult.link.href)}>{help.consult.link.label}</MoreLink>
+          <dl className="tri">
+            <div>
+              <dt className="term">{help.labels.email}</dt>
+              <dd className="body">
+                <EmailLink email={site.email} />
+              </dd>
             </div>
-            <div className="help-card help-card--grey">
-              <p className="eyebrow">{help.direct.eyebrow}</p>
-              <h3 className="help-card__title">{help.direct.title}</h3>
-              <ul className="help-card__list">
-                <li>
-                  <EmailLink email={site.email} />
-                </li>
-                <li>
-                  <PhoneLink phone={site.phone} />
-                </li>
-                <li>{site.area}</li>
-              </ul>
-              <MoreLink href={lp(help.direct.link.href)}>{help.direct.link.label}</MoreLink>
+            <div>
+              <dt className="term">{help.labels.phone}</dt>
+              <dd className="body">
+                <PhoneLink phone={site.phone} />
+              </dd>
             </div>
-          </div>
+            <div>
+              <dt className="term">{help.labels.hours}</dt>
+              <dd className="body">
+                {site.hours}
+                <br />
+                <Link href={lp(help.more.href)}>{help.more.label}</Link>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
     </>

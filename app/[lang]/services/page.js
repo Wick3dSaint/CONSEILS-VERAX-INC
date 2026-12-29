@@ -1,6 +1,7 @@
+import Link from 'next/link';
+import ServiceEntries from '@/components/ServiceEntries';
+import { SERVICE_PICTURES } from '@/lib/service-pictures';
 import { getContent, localePath, pageMetadata } from '@/lib/i18n';
-import { Icon } from '@/components/Icon';
-import { Headline, PillLink } from '@/components/Text';
 
 // Pre-built and refreshed in the background at most once a minute; saving in the admin portal refreshes it at once.
 export const revalidate = 60;
@@ -13,87 +14,49 @@ export async function generateMetadata({ params }) {
 
 export default async function ServicesPage({ params }) {
   const { lang } = await params;
-  const dict = await getContent(lang);
-  const { services, servicesPage } = dict;
+  const { services, servicesPage } = await getContent(lang);
   const lp = (path) => localePath(lang, path);
   const { hero, closing } = servicesPage;
+  // "Best for:" is written with its colon for the old layout; the heading doesn't need it.
+  const bestForHeading = servicesPage.bestForLabel.replace(/\s*:\s*$/, '');
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="hero" aria-labelledby="services-title">
-        <div className="container fade-up">
-          <p className="eyebrow hero__eyebrow">{hero.eyebrow}</p>
-          <Headline as="h1" id="services-title" title={hero.title} className="display" />
-          <p className="hero__lead">{hero.lead}</p>
+      <div className="wrap page-head">
+        <p className="eyebrow">{hero.eyebrow}</p>
+        <h1 className="title">{hero.title.rest}</h1>
+        <p className="lede">{hero.lead}</p>
+      </div>
+
+      <section className="section">
+        <div className="wrap">
+          <ServiceEntries
+            includedHeading={servicesPage.includedHeading}
+            bestForHeading={bestForHeading}
+            items={services.map((s) => ({
+              id: s.id,
+              name: s.title,
+              eyebrow: s.eyebrow,
+              body: s.body,
+              included: s.included,
+              bestFor: s.bestFor,
+              cta: s.cta,
+              ctaHref: `${lp('/contact')}?service=${s.id}#message`,
+              image: SERVICE_PICTURES[s.id],
+            }))}
+          />
         </div>
       </section>
 
-      {/* 2. Jump links */}
-      <nav className="container jump-links" aria-label={servicesPage.jumpLabel}>
-        <ul>
-          {services.map((s) => (
-            <li key={s.id}>
-              <a href={lp(`#${s.id}`)} className="pill pill--outline">
-                {s.shortLabel}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {/* 3. One large section per service, alternating light and dark */}
-      <div className="container service-stack">
-        {services.map((s, i) => {
-          const dark = i % 2 === 1;
-          return (
-            <section
-              key={s.id}
-              id={s.id}
-              className={`panel service-panel ${dark ? 'panel--black on-dark' : 'panel--paper'}`}
-              aria-labelledby={`${s.id}-title`}
-            >
-              <div className="service-panel__main">
-                <span className="icon-tile">
-                  <Icon name={s.icon} size={32} />
-                </span>
-                <p className="eyebrow">{s.eyebrow}</p>
-                <h2 id={`${s.id}-title`} className="h2 service-panel__title">
-                  {s.title}
-                </h2>
-                <p className="service-panel__body">{s.body}</p>
-                <PillLink href={lp(`/contact?service=${s.id}`)}>{s.cta}</PillLink>
-              </div>
-
-              <div className="service-panel__aside">
-                <div className="included">
-                  <h3 className="included__title">{servicesPage.includedHeading}</h3>
-                  <ul className="check-list">
-                    {s.included.map((item) => (
-                      <li key={item}>
-                        <Icon name="check" size={18} strokeWidth={2} className="check-list__icon" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <p className="best-for">
-                  <strong>{servicesPage.bestForLabel}</strong> {s.bestFor}
-                </p>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {/* 4. Closing */}
-      <section className="section closing" aria-labelledby="services-closing-title">
-        <div className="container closing__inner">
-          <h2 id="services-closing-title" className="h2">
+      <section className="section" aria-labelledby="services-closing">
+        <div className="wrap closing">
+          <h2 id="services-closing" className="title title--sub">
             {closing.title}
           </h2>
-          <p className="closing__text">{closing.text}</p>
-          <PillLink href={lp(closing.cta.href)}>{closing.cta.label}</PillLink>
+          <p className="lede">{closing.text}</p>
+          <Link className="btn" href={lp(closing.cta.href)}>
+            {closing.cta.label}
+          </Link>
         </div>
       </section>
     </>

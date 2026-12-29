@@ -8,16 +8,20 @@ export const alt = 'Conseils Verax';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+const INK = '#efe9dd';
+const GOLD = '#d3ac6c';
+
 export default async function Image({ params }) {
   const { lang } = await params;
   const dict = getDictionary(hasLocale(lang) ? lang : 'en');
-  const { lead, rest } = dict.home.hero.title;
+  const title = dict.home.hero.title.map((line) => line.join(' '));
   const groups = dict.serviceGroups.map((g) => g.title).join('  ·  ');
-  // Inter, the site's typeface (SIL Open Font License, see assets/fonts/OFL-LICENSE.txt).
-  const font = (weight) => readFile(join(process.cwd(), 'assets/fonts', `Inter-${weight}.woff`));
+  // Cormorant and Inter (both SIL Open Font License, see assets/fonts).
+  const file = (name) => readFile(join(process.cwd(), 'assets/fonts', name));
   // If the font files are ever missing, fall back to the default font rather than failing.
-  const fonts = await Promise.all([font(400), font(600)])
-    .then(([regular, semibold]) => [
+  const fonts = await Promise.all([file('Cormorant-300.ttf'), file('Inter-400.woff'), file('Inter-600.woff')])
+    .then(([serif, regular, semibold]) => [
+      { name: 'Cormorant', data: serif, weight: 300, style: 'normal' },
       { name: 'Inter', data: regular, weight: 400, style: 'normal' },
       { name: 'Inter', data: semibold, weight: 600, style: 'normal' },
     ])
@@ -32,27 +36,34 @@ export default async function Image({ params }) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '72px 80px',
-          background: '#ffffff',
-          color: '#1d1d1f',
+          padding: '68px 80px',
+          background: '#0c1322',
+          color: INK,
           fontFamily: 'Inter',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-          <svg width="120" height="60" viewBox="0 0 40 20">
-            <rect x="1.25" y="1.25" width="37.5" height="17.5" rx="8.75" fill="none" stroke="#1d1d1f" strokeWidth="2.5" />
-            <path d="M15 5.5v9M25 5.5v9" stroke="#1d1d1f" strokeWidth="1.6" strokeLinecap="round" />
-            <circle cx="20" cy="10" r="3.3" fill="#0a6e5c" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: '0.32em' }}>CONSEILS</span>
+          <svg width="196" height="36" viewBox="-1 -1 556.4 102">
+            <path
+              d="M2.2 2.2L42.2 97.8L82.2 2.2M184.2 2.2H134.2V97.8H184.2M134.2 50H176.2M240.2 97.8V2.2H266.4A25.8 25.8 0 0 1 266.4 53.8H240.2M267.2 53.8L292.2 97.8M342.2 97.8L382.2 2.2L422.2 97.8M476.2 2.2L552.2 97.8M552.2 2.2L476.2 97.8"
+              fill="none"
+              stroke={INK}
+              strokeWidth="6.4"
+              strokeLinecap="square"
+              strokeMiterlimit="12"
+            />
+            <circle cx="382.2" cy="69" r="8.6" fill={GOLD} />
           </svg>
-          <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-0.02em' }}>{dict.site.name}</div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 76, fontWeight: 600, lineHeight: 1.05, letterSpacing: '-0.035em' }}>
-          <span>{lead}</span>
-          <span style={{ color: '#6e6e73' }}>{rest}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Cormorant', fontSize: 150, fontWeight: 300, lineHeight: 0.9, letterSpacing: '-0.025em' }}>
+          {title.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, color: '#424245' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 26, color: '#abb1c0', borderTop: `1px solid ${GOLD}`, paddingTop: 22 }}>
           <span>{groups}</span>
-          <span style={{ color: '#0a6e5c' }}>conseilsverax.ca</span>
+          <span style={{ color: GOLD }}>conseilsverax.ca</span>
         </div>
       </div>
     ),

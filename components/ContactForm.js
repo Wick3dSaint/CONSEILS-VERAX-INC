@@ -145,7 +145,7 @@ export default function ContactForm({ copy, serviceOptions, lang }) {
   if (status === 'success') {
     return (
       <div className="form-success">
-        <LogoMark width={64} height={32} />
+        <LogoMark width={40} height={44} />
         <h2 className="form-success__title" ref={successHeadingRef} tabIndex={-1}>
           {copy.success.title}
         </h2>
