@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Financial Reporting picture, drawn in code for Conseils Verax.
+     Render with: node scripts/art/render.mjs (writes public/media/reporting.jpg). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Cormorant; src: url('../../assets/fonts/Cormorant-300.ttf'); }
+  html, body { margin: 0; width: 1760px; height: 1100px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(1200px 900px at 22% 8%, rgba(255, 238, 210, 0.16), transparent 60%),
+      radial-gradient(900px 700px at 85% 95%, rgba(0, 0, 0, 0.45), transparent 70%),
+      linear-gradient(160deg, #1d2944 0%, #121b30 45%, #0a1120 100%);
+    font-family: 'DejaVu Sans Mono', monospace;
+  }
+  /* Fine grain over everything, like the rendered pictures. */
+  .grain { position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .stage { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 20%; }
+  .stack { position: absolute; left: 50%; top: 50%; width: 820px; height: 1060px;
+    transform: translate(-50%, -50%) rotateX(44deg) rotateZ(-3deg); transform-style: preserve-3d; }
+  .sheet { position: absolute; inset: 0; border-radius: 6px; background: #ebe4d6;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.08), 0 40px 80px rgba(0, 0, 0, 0.55); }
+  .sheet::after { content: ''; position: absolute; inset: 0; border-radius: 6px;
+    background: linear-gradient(120deg, rgba(255,250,240,0.35) 0%, rgba(255,255,255,0) 40%, rgba(10,16,30,0.28) 100%); }
+  .s3 { transform: translate3d(58px, 38px, -6px) rotateZ(5deg); background: #d6cfc0; }
+  .s2 { transform: translate3d(30px, 20px, -3px) rotateZ(2.5deg); background: #e0d9ca; }
+  .s1 { padding: 92px 84px; box-sizing: border-box; }
+  /* The statement: label bars on the left, two columns of figures, rules and totals. */
+  .head { display: flex; flex-direction: column; gap: 16px; margin-bottom: 64px; }
+  .bar { height: 12px; border-radius: 6px; background: #b8b1a3; }
+  .bar.dark { background: #2a3550; height: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 170px 170px; align-items: center; height: 54px; color: #1f2a44; font-size: 26px; letter-spacing: 0.5px; }
+  .row .bar { width: var(--w); }
+  .num { text-align: right; }
+  .prior { color: #8d8778; }
+  .gap { height: 30px; }
+  .rule { border-top: 2px solid #3a4560; }
+  .total { font-weight: 700; }
+  .gold { position: relative; }
+  .gold::after { content: ''; position: absolute; left: 18px; right: 0; bottom: -12px; height: 11px; border-top: 3px solid #b8904e; border-bottom: 3px solid #b8904e; }
+  .colhead { display: grid; grid-template-columns: 1fr 170px 170px; margin-bottom: 18px; }
+  .colhead .bar { justify-self: end; width: 96px; }
+  .notes { margin-top: 84px; display: flex; flex-direction: column; gap: 18px; }
+  .notes .bar { height: 10px; background: #cbc4b5; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="stack">
+      <div class="sheet s3"></div>
+      <div class="sheet s2"></div>
+      <div class="sheet s1">
+        <div class="head">
+          <div class="bar dark" style="width: 58%"></div>
+          <div class="bar" style="width: 36%"></div>
+        </div>
+        <div class="colhead"><span></span><div class="bar" style="background:#2a3550"></div><div class="bar"></div></div>
+        <div class="row"><div class="bar" style="--w: 86%"></div><span class="num">48,260</span><span class="num prior">41,915</span></div>
+        <div class="row"><div class="bar" style="--w: 72%"></div><span class="num">17,384</span><span class="num prior">15,072</span></div>
+        <div class="row"><div class="bar" style="--w: 92%"></div><span class="num">9,815</span><span class="num prior">8,640</span></div>
+        <div class="row"><div class="bar" style="--w: 64%"></div><span class="num">3,422</span><span class="num prior">2,987</span></div>
+        <div class="row rule total"><div class="bar dark" style="--w: 68%"></div><span class="num">78,881</span><span class="num prior">68,614</span></div>
+        <div class="gap"></div>
+        <div class="row"><div class="bar" style="--w: 80%"></div><span class="num">21,107</span><span class="num prior">19,388</span></div>
+        <div class="row"><div class="bar" style="--w: 62%"></div><span class="num">6,950</span><span class="num prior">7,214</span></div>
+        <div class="row rule total"><div class="bar dark" style="--w: 74%"></div><span class="num">28,057</span><span class="num prior">26,602</span></div>
+        <div class="gap"></div>
+        <div class="row rule total"><div class="bar dark" style="--w: 60%"></div><span class="num gold">50,824</span><span class="num prior">42,012</span></div>
+        <div class="notes">
+          <div class="bar" style="width: 94%"></div>
+          <div class="bar" style="width: 88%"></div>
+          <div class="bar" style="width: 61%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grain"></div>
+</body>
+</html>

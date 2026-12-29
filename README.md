@@ -52,7 +52,7 @@ visitors' browsers never contact Google. The build machine needs internet access
 | Form validation, shared by the form and the endpoint | `lib/validation.js` |
 | Logo (wordmark and V mark) | `components/Logo.js` |
 | Landing film, picture panels, services list with its changing picture, statement that lights up on scroll | `components/HeroFilm.js`, `Panels.js`, `ServiceEntries.js`, `RevealText.js` |
-| Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`) |
+| Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`; the Financial Reporting picture is drawn in code in `scripts/art/`, re-render it with `node scripts/art/render.cjs`) |
 | Language switcher | `components/LanguageSwitcher.js` |
 | Online booking (rules, holidays, storage, emails) | `lib/booking/`, page `app/[lang]/book`, widget `components/BookingWidget.js` |
 | Admin portal (settings, bookings, security) | `app/admin`, `components/admin/`, `app/api/admin/`, `lib/admin/auth.js`, `lib/settings.js` |
