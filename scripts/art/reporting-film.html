@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Financial Reporting picture, drawn in code for Conseils Verax.
-     Render with: node scripts/art/render.mjs (writes public/media/reporting.jpg). -->
+     Render with: node scripts/art/render-film.cjs en (and fr); writes the still and the loop to public/media. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -39,11 +39,13 @@
   .rule { border-top: 2px solid #3a4560; }
   .total { font-weight: 700; }
   .gold { position: relative; }
-  .gold::after { content: ''; position: absolute; left: 18px; right: 0; bottom: -12px; height: 11px; border-top: 3px solid #b8904e; border-bottom: 3px solid #b8904e; }
+  .gold::after { content: ''; position: absolute; left: 18px; right: 0; bottom: -20px; height: 11px; border-top: 3px solid #b8904e; border-bottom: 3px solid #b8904e; }
   .colhead { display: grid; grid-template-columns: 1fr 170px 170px; margin-bottom: 18px; }
   .colhead .bar { justify-self: end; width: 96px; }
   .notes { margin-top: 84px; display: flex; flex-direction: column; gap: 18px; }
   .notes .bar { height: 10px; background: #cbc4b5; }
+  .num { opacity: 0; transform: translateY(6px); }
+  .gold::after { transform-origin: right center; transform: scaleX(0); }
 </style>
 </head>
 <body>
@@ -77,5 +79,28 @@
     </div>
   </div>
   <div class="grain"></div>
+<script>
+// Timeline (seconds): numbers appear row by row, the gold double underline draws, hold, then fade out. Loops every 9 s.
+const LOOP = 9;
+const rows = [...document.querySelectorAll('.sheet.s1 .row')];
+const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+window.setT = (t) => {
+  t = t % LOOP;
+  const fadeOut = 1 - ease((t - 8.1) / 0.7);
+  rows.forEach((row, i) => {
+    const [cur, prior] = row.querySelectorAll('.num');
+    const start = 0.5 + i * 0.5;
+    for (const [el, d] of [[cur, 0], [prior, 0.22]]) {
+      const k = ease((t - start - d) / 0.55) * fadeOut;
+      el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 6}px)`;
+    }
+  });
+  const g = document.querySelector('.gold');
+  const gk = ease((t - (0.5 + rows.length * 0.5 + 0.3)) / 0.7) * fadeOut;
+  g.style.setProperty('--g', gk);
+};
+const st = document.createElement('style'); st.textContent = '.gold::after { transform: scaleX(var(--g, 0)); }'; document.head.appendChild(st);
+if (!window.__frames) { const t0 = performance.now(); (function f(now) { setT((now - t0) / 1000); requestAnimationFrame(f); })(t0); }
+</script>
 </body>
 </html>

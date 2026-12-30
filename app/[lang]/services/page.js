@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import ServiceEntries from '@/components/ServiceEntries';
-import { SERVICE_PICTURES } from '@/lib/service-pictures';
+import { servicePicture } from '@/lib/service-pictures';
 import { getContent, localePath, pageMetadata } from '@/lib/i18n';
 
 // Pre-built and refreshed in the background at most once a minute; saving in the admin portal refreshes it at once.
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ServicesPage({ params }) {
   const { lang } = await params;
-  const { services, servicesPage } = await getContent(lang);
+  const { services, servicesPage, ui } = await getContent(lang);
   const lp = (path) => localePath(lang, path);
   const { hero, closing } = servicesPage;
   // "Best for:" is written with its colon for the old layout; the heading doesn't need it.
@@ -33,6 +33,7 @@ export default async function ServicesPage({ params }) {
           <ServiceEntries
             includedHeading={servicesPage.includedHeading}
             bestForHeading={bestForHeading}
+            filmLabels={{ pause: ui.pauseFilm, play: ui.playFilm }}
             items={services.map((s) => ({
               id: s.id,
               name: s.title,
@@ -42,7 +43,7 @@ export default async function ServicesPage({ params }) {
               bestFor: s.bestFor,
               cta: s.cta,
               ctaHref: `${lp('/contact')}?service=${s.id}#message`,
-              image: SERVICE_PICTURES[s.id],
+              image: servicePicture(s.id, lang),
             }))}
           />
         </div>

@@ -51,8 +51,8 @@ visitors' browsers never contact Google. The build machine needs internet access
 | Contact form endpoint | `app/api/contact/route.js` (email sending: `lib/mailer.js`) |
 | Form validation, shared by the form and the endpoint | `lib/validation.js` |
 | Logo (wordmark and V mark) | `components/Logo.js` |
-| Landing film, picture panels, services list with its changing picture, statement that lights up on scroll | `components/HeroFilm.js`, `Panels.js`, `ServiceEntries.js`, `RevealText.js` |
-| Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`; the Financial Reporting picture is drawn in code in `scripts/art/`, re-render it with `node scripts/art/render.cjs`) |
+| Landing film, picture panels, services list with its changing picture, statement that lights up on scroll | `components/HeroFilm.js`, `Panels.js`, `ServiceEntries.js`, `ServiceClip.js`, `RevealText.js` |
+| Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`; each has a still `.jpg` and a silent loop `.mp4` that starts on that still; the tax forms and the financial statement have an English and a French version. The Financial Reporting and Bookkeeping loops are drawn in code in `scripts/art/`; re-render the first with `node scripts/art/render-film.cjs en` and `fr`) |
 | Language switcher | `components/LanguageSwitcher.js` |
 | Online booking (rules, holidays, storage, emails) | `lib/booking/`, page `app/[lang]/book`, widget `components/BookingWidget.js` |
 | Admin portal (settings, bookings, security) | `app/admin`, `components/admin/`, `app/api/admin/`, `lib/admin/auth.js`, `lib/settings.js` |
@@ -389,8 +389,9 @@ log and nobody is notified.
   same file, with their old colour names mapped onto this palette.
 - **Motion:** the landing film loops and pauses off screen (pause button in its corner); the title comes into
   focus word by word; picture panels widen on hover or tap; the promise statement lights up as you scroll; the
-  services picture changes with the service being read. With reduced motion or data saving requested, the film
-  is not even downloaded (a still picture shows instead) and nothing moves. The scroll effect, panels and title
+  services picture changes with the service being read. Each service's picture is a short loop that downloads and
+  plays only while it is the one shown on screen, with a pause button. With reduced motion or data saving requested,
+  no film is downloaded (a still picture shows instead) and nothing moves. The scroll effect, panels and title
   animation are adapted from React Bits (MIT + Commons Clause, credited in the code).
 - **Accessibility:** a skip link, semantic landmarks, `aria-current` on the active navigation link, visible
   focus rings, labelled SVGs, form errors linked to their fields with `aria-describedby`, and focus moved

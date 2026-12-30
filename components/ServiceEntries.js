@@ -2,12 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import ArrowLink from './ArrowLink';
+import FilmToggle from './FilmToggle';
+import ServiceClip from './ServiceClip';
+import useFilmAllowed from './useFilmAllowed';
 
 // On wide screens one picture stays in view and changes with the entry being
 // read. On narrow screens each entry carries its own picture.
-export default function ServiceEntries({ items, includedHeading, bestForHeading }) {
+export default function ServiceEntries({ items, includedHeading, bestForHeading, filmLabels }) {
   const list = useRef(null);
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const allowed = useFilmAllowed();
+  const toggle = allowed && <FilmToggle paused={paused} onToggle={() => setPaused(!paused)} labels={filmLabels} />;
 
   useEffect(() => {
     const entries = [...list.current.children];
@@ -32,15 +38,19 @@ export default function ServiceEntries({ items, includedHeading, bestForHeading 
 
   return (
     <div className="beside beside--services">
-      <div className="beside-picture" aria-hidden="true">
+      <div className="beside-picture">
         {items.map((s, i) => (
-          <img key={s.id} src={s.image} alt="" width="1100" height="1100" loading="lazy" className={current === i ? 'on' : undefined} />
+          <ServiceClip key={s.id} src={s.image} className={current === i ? 'on' : ''} active={current === i} allowed={allowed} paused={paused} />
         ))}
+        {toggle}
       </div>
       <div ref={list}>
         {items.map((s) => (
           <article key={s.id} id={s.id} className="entry" aria-labelledby={`${s.id}-title`}>
-            <img className="entry-picture" src={s.image} alt="" width="1100" height="1100" loading="lazy" />
+            <div className="entry-picture">
+              <ServiceClip src={s.image} active allowed={allowed} paused={paused} />
+              {toggle}
+            </div>
             <p className="eyebrow">{s.eyebrow}</p>
             <h2 id={`${s.id}-title`} className="title title--sub">
               {s.name}

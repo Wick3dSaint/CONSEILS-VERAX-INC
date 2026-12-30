@@ -7,10 +7,15 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import ArrowLink from './ArrowLink';
+import FilmToggle from './FilmToggle';
+import ServiceClip from './ServiceClip';
+import useFilmAllowed from './useFilmAllowed';
 
 /** items: [{ id, name, summary, image, askHref, includedHref }] */
-export default function Panels({ items, ask, included }) {
+export default function Panels({ items, ask, included, filmLabels }) {
   const [open, setOpen] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const allowed = useFilmAllowed();
   return (
     <div className="panels">
       {items.map((s, i) => {
@@ -23,7 +28,7 @@ export default function Panels({ items, ask, included }) {
               if (e.pointerType === 'mouse') setOpen(i);
             }}
           >
-            <img src={s.image} alt="" width="1100" height="1100" loading="lazy" />
+            <ServiceClip src={s.image} active={on} allowed={allowed} paused={paused} />
             <button type="button" className="panel-tab" onClick={() => setOpen(i)} aria-expanded={on}>
               <span>{s.name}</span>
             </button>
@@ -39,6 +44,7 @@ export default function Panels({ items, ask, included }) {
                 </Link>
               </div>
             </div>
+            {allowed && on && <FilmToggle paused={paused} onToggle={() => setPaused(!paused)} labels={filmLabels} />}
           </article>
         );
       })}

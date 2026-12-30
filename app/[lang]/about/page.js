@@ -98,7 +98,7 @@ export default async function AboutPage({ params }) {
       <section id="how-we-work" className="section" aria-labelledby="steps-title">
         <div className="wrap beside">
           <div className="beside-picture">
-            <img className="on" src="/media/stairs.jpg" alt="" width="1760" height="1100" loading="lazy" />
+            <img className="on" src="/media/a-propos-conseils-verax-comptable-quebec-ontario.jpg" alt="" width="1760" height="1100" loading="lazy" />
           </div>
           <div>
             <Headline id="steps-title" title={steps.title} className="title title--sub steps-title" />

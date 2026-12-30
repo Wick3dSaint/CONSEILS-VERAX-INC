@@ -4,7 +4,7 @@ import Panels from '@/components/Panels';
 import RevealText from '@/components/RevealText';
 import { EmailLink, PhoneLink } from '@/components/ContactDetails';
 import { Headline } from '@/components/Text';
-import { SERVICE_PICTURES } from '@/lib/service-pictures';
+import { servicePicture } from '@/lib/service-pictures';
 import { getContent, localePath, pageMetadata } from '@/lib/i18n';
 
 // Pre-built and refreshed in the background at most once a minute; saving in the admin portal refreshes it at once.
@@ -52,11 +52,12 @@ export default async function HomePage({ params }) {
         <Panels
           ask={servicesBand.ask}
           included={servicesBand.included}
+          filmLabels={{ pause: ui.pauseFilm, play: ui.playFilm }}
           items={services.map((s) => ({
             id: s.id,
             name: s.title,
             summary: s.summary,
-            image: SERVICE_PICTURES[s.id],
+            image: servicePicture(s.id, lang),
             askHref: `${lp('/contact')}?service=${s.id}#message`,
             includedHref: lp(`/services#${s.id}`),
           }))}

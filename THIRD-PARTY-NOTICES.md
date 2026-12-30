@@ -7,8 +7,9 @@ Checked on 2026-12-29. Re-check whenever an image, font, data source or package 
 | Asset | Where | Rights |
 | --- | --- | --- |
 | Logo: wordmark and V mark (`components/Logo.js`, `app/icon.svg`) | Header, footer, favicon, share image, admin | From the firm's Ledger design files (SVG code). |
-| Pictures and landing film (`public/media/`: calendar, columns, keys, ledger, pages, stairs, tape; `ledger.mp4`) | Home, Services, About | Computer-rendered images from the firm's Ledger design files. The design notes say the films were "modelled and rendered for Conseils Verax"; the firm's owner confirmed on 2026-12-29 that the pictures and film were made for the firm. |
-| Financial Reporting picture (`public/media/reporting.jpg`) | Home, Services | Drawn in code for Conseils Verax (`scripts/art/reporting.html`, rendered with `node scripts/art/render.cjs`). Original work; the figures are invented. |
+| Pictures and landing film (`public/media/`: `cabinet-comptable-fiscalite-conseils-verax` (landing book), `a-propos-conseils-verax-comptable-quebec-ontario` (stairs)) | Home, About | Computer-rendered for the firm's Ledger design. The design notes say the films were "modelled and rendered for Conseils Verax"; the firm's owner confirmed on 2026-12-29 that the pictures and film were made for the firm. |
+| Service pictures and loops: tax forms (English and French), tax-planning calendar, controller's calculator keys, advisory coin columns | Home, Services | Computer-rendered in the firm's design session. The firm's owner confirmed on 2026-12-30 that these clips were made for Conseils Verax with no third-party footage. The tax forms are samples ("for illustration") with invented figures. |
+| Financial Reporting picture and loop (English and French), Bookkeeping picture and loop | Home, Services | Drawn in code for Conseils Verax (`scripts/art/reporting-film.html` with `render-film.cjs`; `scripts/art/pages-film.html`, which uses three.js (MIT) to draw, not shipped with the site). Original work; the figures are invented. |
 | Service and interface icons (`components/Icon.js`) | Clients page (switched off) | Drawn for this site (original SVG code). |
 | Share image (`app/[lang]/opengraph-image.js`) | Link previews | Generated from the site's own text and logo. |
 
