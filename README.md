@@ -53,7 +53,7 @@ visitors' browsers never contact Google. The build machine needs internet access
 | Logo (wordmark and V mark) | `components/Logo.js` |
 | Landing film, picture panels, services list with its changing picture, statement that lights up on scroll | `components/HeroFilm.js`, `Panels.js`, `ServiceEntries.js`, `ServiceClip.js`, `RevealText.js` |
 | Pictures and film | `public/media/` (which picture goes with which service: `lib/service-pictures.js`; each has a still `.jpg` and a silent loop `.mp4` that starts on that still; the tax forms, the financial statement and the bookkeeping journal have an English and a French version; browsers keep these files for a week, so give a changed picture a new name. The Financial Reporting and Bookkeeping loops are drawn in code in `scripts/art/`; re-render the first with `node scripts/art/render-film.cjs en` and `fr`) |
-| Email signature logo | `public/email/conseils-verax-logo.png`, loaded by every email sent with the Outlook signature: keep this file and its name |
+| Email signature logos | `public/email/` (`conseils-verax-logo.png` on navy, `conseils-verax-logo-clair.png` on white), loaded by every email sent with the Outlook signature: keep these files and their names |
 | Language switcher | `components/LanguageSwitcher.js` |
 | Online booking (rules, holidays, storage, emails) | `lib/booking/`, page `app/[lang]/book`, widget `components/BookingWidget.js` |
 | Admin portal (settings, bookings, security) | `app/admin`, `components/admin/`, `app/api/admin/`, `lib/admin/auth.js`, `lib/settings.js` |
