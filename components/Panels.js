@@ -11,7 +11,7 @@ import FilmToggle from './FilmToggle';
 import ServiceClip from './ServiceClip';
 import useFilmAllowed from './useFilmAllowed';
 
-/** items: [{ id, name, summary, image, askHref, includedHref }] */
+/** items: [{ id, name, summary, image, imageAlt, askHref, includedHref }] */
 export default function Panels({ items, ask, included, filmLabels }) {
   const [open, setOpen] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -28,7 +28,7 @@ export default function Panels({ items, ask, included, filmLabels }) {
               if (e.pointerType === 'mouse') setOpen(i);
             }}
           >
-            <ServiceClip src={s.image} active={on} allowed={allowed} paused={paused} />
+            <ServiceClip src={s.image} alt={s.imageAlt} active={on} allowed={allowed} paused={paused} />
             <button type="button" className="panel-tab" onClick={() => setOpen(i)} aria-expanded={on}>
               <span>{s.name}</span>
             </button>

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  * A service's picture that comes alive: the still, then its loop on top. The loop is only downloaded once
  * the picture is both on screen and the one being shown, and it stops whenever either is no longer true.
  */
-export default function ServiceClip({ src, className = '', active, allowed, paused }) {
+export default function ServiceClip({ src, alt = '', className = '', active, allowed, paused }) {
   const box = useRef(null);
   const film = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -32,7 +32,7 @@ export default function ServiceClip({ src, className = '', active, allowed, paus
 
   return (
     <div ref={box} className={`clip ${className}`.trim()}>
-      <img src={`${src}.jpg`} alt="" width="1100" height="1100" loading="lazy" />
+      <img src={`${src}.jpg`} alt={alt} width="1100" height="1100" loading="lazy" />
       {mounted && (
         <video
           ref={film}

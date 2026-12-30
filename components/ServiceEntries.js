@@ -40,7 +40,7 @@ export default function ServiceEntries({ items, includedHeading, bestForHeading,
     <div className="beside beside--services">
       <div className="beside-picture">
         {items.map((s, i) => (
-          <ServiceClip key={s.id} src={s.image} className={current === i ? 'on' : ''} active={current === i} allowed={allowed} paused={paused} />
+          <ServiceClip key={s.id} src={s.image} alt={current === i ? s.imageAlt : ''} className={current === i ? 'on' : ''} active={current === i} allowed={allowed} paused={paused} />
         ))}
         {toggle}
       </div>
@@ -48,7 +48,7 @@ export default function ServiceEntries({ items, includedHeading, bestForHeading,
         {items.map((s) => (
           <article key={s.id} id={s.id} className="entry" aria-labelledby={`${s.id}-title`}>
             <div className="entry-picture">
-              <ServiceClip src={s.image} active allowed={allowed} paused={paused} />
+              <ServiceClip src={s.image} alt={s.imageAlt} active allowed={allowed} paused={paused} />
               {toggle}
             </div>
             <p className="eyebrow">{s.eyebrow}</p>

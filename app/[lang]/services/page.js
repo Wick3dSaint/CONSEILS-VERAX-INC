@@ -44,6 +44,7 @@ export default async function ServicesPage({ params }) {
               cta: s.cta,
               ctaHref: `${lp('/contact')}?service=${s.id}#message`,
               image: servicePicture(s.id, lang),
+              imageAlt: s.imageAlt,
             }))}
           />
         </div>

@@ -58,6 +58,7 @@ export default async function HomePage({ params }) {
             name: s.title,
             summary: s.summary,
             image: servicePicture(s.id, lang),
+            imageAlt: s.imageAlt,
             askHref: `${lp('/contact')}?service=${s.id}#message`,
             includedHref: lp(`/services#${s.id}`),
           }))}
